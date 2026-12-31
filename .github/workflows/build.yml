@@ -71,11 +71,11 @@ jobs:
           open(p, "w").write(txt)
           for xml_path in glob.glob("android/app/src/main/res/**/launch_background.xml", recursive=True):
               x = open(xml_path).read()
-              x = x.replace("@android:color/white", "#0B141A").replace("@android:color/black", "#0B141A")
+              x = x.replace("@android:color/white", "#E6F7F0").replace("@android:color/black", "#E6F7F0").replace("#0B141A", "#E6F7F0")
               open(xml_path, "w").write(x)
           for st_path in glob.glob("android/app/src/main/res/**/styles.xml", recursive=True):
               stx = open(st_path).read()
-              stx = stx.replace("Theme.Light.NoTitleBar", "Theme.Black.NoTitleBar")
+              stx = stx.replace("Theme.Black.NoTitleBar", "Theme.Light.NoTitleBar")
               stx = stx.replace("?android:colorBackground", "@drawable/launch_background")
               open(st_path, "w").write(stx)
           bg = "android/app/build.gradle.kts"
