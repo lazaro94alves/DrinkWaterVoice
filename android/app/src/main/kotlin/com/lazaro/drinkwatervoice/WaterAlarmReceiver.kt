@@ -198,17 +198,17 @@ class WaterAlarmReceiver : BroadcastReceiver() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        val action = intent.action ?: return
+        val receivedAction = intent.action ?: return
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-        when (action) {
+        when (receivedAction) {
             ACTION_TRIGGER_ALARM -> {
                 val isLast = intent.getBooleanExtra("is_last", false)
                 if (isLast) {
                     prefs.edit().putBoolean("cycle_active", false).apply()
                 }
                 val svcIntent = Intent(context, WaterAlarmService::class.java).apply {
-                    action = WaterAlarmService.ACTION_START_ONE_MINUTE
+                    this.action = WaterAlarmService.ACTION_START_ONE_MINUTE
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.startForegroundService(svcIntent)
