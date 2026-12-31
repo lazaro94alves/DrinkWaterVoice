@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'app_texts.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,303 +16,6 @@ void main() {
   );
   MobileAds.instance.initialize();
   runApp(const DrinkWaterVoiceApp());
-}
-
-class WorldLanguage {
-  final String code;
-  final String flag;
-  final String nativeName;
-  final String voiceLocale;
-  const WorldLanguage(this.code, this.flag, this.nativeName, this.voiceLocale);
-}
-
-const List<WorldLanguage> kWorldLanguages = [
-  WorldLanguage('en', '🇺🇸', 'English', 'en-US'),
-  WorldLanguage('pt', '🇧🇷', 'Português', 'pt-BR'),
-  WorldLanguage('es', '🇪🇸', 'Español', 'es-ES'),
-  WorldLanguage('fr', '🇫🇷', 'Français', 'fr-FR'),
-  WorldLanguage('de', '🇩🇪', 'Deutsch', 'de-DE'),
-  WorldLanguage('it', '🇮🇹', 'Italiano', 'it-IT'),
-  WorldLanguage('ru', '🇷🇺', 'Русский', 'ru-RU'),
-  WorldLanguage('ar', '🇸🇦', 'العربية', 'ar-SA'),
-  WorldLanguage('hi', '🇮🇳', 'हिन्दी', 'hi-IN'),
-  WorldLanguage('ja', '🇯🇵', '日本語', 'ja-JP'),
-  WorldLanguage('ko', '🇰🇷', '한국어', 'ko-KR'),
-  WorldLanguage('zh', '🇨🇳', '中文', 'zh-CN'),
-  WorldLanguage('tr', '🇹🇷', 'Türkçe', 'tr-TR'),
-  WorldLanguage('pl', '🇵🇱', 'Polski', 'pl-PL'),
-  WorldLanguage('nl', '🇳🇱', 'Nederlands', 'nl-NL'),
-  WorldLanguage('id', '🇮🇩', 'Bahasa Indonesia', 'id-ID'),
-  WorldLanguage('vi', '🇻🇳', 'Tiếng Việt', 'vi-VN'),
-  WorldLanguage('th', '🇹🇭', 'ไทย', 'th-TH'),
-  WorldLanguage('uk', '🇺🇦', 'Українська', 'uk-UA'),
-  WorldLanguage('ro', '🇷🇴', 'Română', 'ro-RO'),
-  WorldLanguage('sv', '🇸🇪', 'Svenska', 'sv-SE'),
-  WorldLanguage('el', '🇬🇷', 'Ελληνικά', 'el-GR'),
-  WorldLanguage('he', '🇮🇱', 'עברית', 'he-IL'),
-  WorldLanguage('bn', '🇧🇩', 'বাংলা', 'bn-BD'),
-  WorldLanguage('ur', '🇵🇰', 'اردو', 'ur-PK'),
-  WorldLanguage('fa', '🇮🇷', 'فارسی', 'fa-IR'),
-  WorldLanguage('sw', '🇰🇪', 'Kiswahili', 'sw-KE'),
-  WorldLanguage('ms', '🇲🇾', 'Bahasa Melayu', 'ms-MY'),
-  WorldLanguage('cs', '🇨🇿', 'Čeština', 'cs-CZ'),
-  WorldLanguage('hu', '🇭🇺', 'Magyar', 'hu-HU'),
-  WorldLanguage('fi', '🇫🇮', 'Suomi', 'fi-FI'),
-  WorldLanguage('no', '🇳🇴', 'Norsk', 'no-NO'),
-  WorldLanguage('da', '🇩🇰', 'Dansk', 'da-DK'),
-];
-
-class AppTexts {
-  static const Map<String, Map<String, String>> _data = {
-    'en': {
-      'app_title': 'Drink Water Voice Alarm',
-      'subtitle': 'Global human voice alarm that calls your name to drink water',
-      'app_lang_btn': 'App reading language',
-      'tap_choose': 'Tap to choose',
-      'search_lang': 'Search language...',
-      'name_label': 'Your name or nickname',
-      'weight_label': 'Approximate weight (kg)',
-      'voice_lang_btn': 'Voice language',
-      'ok': 'OK',
-      'invalid_input': 'Fill all 4 fields and enter a valid weight (20 to 250 kg).',
-      'perm_title': 'Required Permissions',
-      'perm_desc': 'Grant these 2 permissions once so the voice alarm rings on time even with screen locked.',
-      'perm_notif': '1. Notifications & Alarm Alerts',
-      'perm_bat': '2. Unrestricted Battery Usage',
-      'bat_guide_title': 'Unrestricted Battery Usage',
-      'bat_guide_msg': 'On the next screen, select "No restrictions" (or "Unrestricted") so your alarm rings on time.',
-      'grant': 'Allow',
-      'granted': 'Allowed',
-      'continue': 'Continue',
-      'table_title': 'Your Daily Water Guide (World Studies)',
-      'good_water': 'Good Amount (30 mL/kg)',
-      'optimal_water': 'Optimal Amount (35 mL/kg)',
-      'times_day': 'Recommended times per day',
-      'study_tip': 'World studies recommend drinking water spread throughout the day. Use the smart buttons below or set your times freely:',
-      'btn_good_table': 'Activate Good Table',
-      'btn_opt_table': 'Activate Optimal Table',
-      'btn_reset_alarms': 'Reset Alarms',
-      'health_note': 'General daily wellness reference. Not a substitute for medical advice.',
-      'alarm_n': 'Alarm',
-      'tap_time': 'Set time',
-      'dup_time': 'This time is already set on another alarm.',
-      'confirm_or_remove': 'Confirm all alarms or remove the ones you do not want to use to save.',
-      'ads_title': 'Activate Alarm Sequence',
-      'ads_sub': 'Internet required to load rewarded ads. Once active, alarms work 100% offline.',
-      'plan_1': 'Watch 1 ad & activate this alarm sequence',
-      'plan_3': 'Watch 3 ads & activate this sequence for 3 days',
-      'plan_7': 'Watch 5 ads & activate this sequence for 7 days',
-      'edit_times': 'Edit Alarm Times',
-      'no_net': 'No internet connection. Connect to load the ad and activate.',
-      'ad_loading': 'Loading ad...',
-      'next_ad_msg': 'Watch the next ad to activate your alarm cycle',
-      'next_ad_btn': 'Next ad',
-      'cancel': 'Cancel',
-      'active_status': 'Water Voice Alarm Active',
-      'next_alarm': 'Next alarm',
-      'volume': 'Voice Volume',
-      'test_alarm': 'Test Alarm (Melody + Voice)',
-      'restart_app': 'Restart',
-      'turn_off_all': 'Turn Off Alarm',
-      'confirm_off_msg': 'Are you sure you want to turn off the alarm?',
-      'ringing_title': 'Time to Drink Water!',
-      'stop_this_alarm': 'Turn Off Alarm',
-      'expired_title': 'Drink Water Voice Alarm',
-      'expired_body': 'Your hydration alarm cycle finished. Tap to reactivate.',
-    },
-    'pt': {
-      'app_title': 'Drink Water Voice Alarm',
-      'subtitle': 'Alarme com voz humana global que chama pelo seu nome para beber água',
-      'app_lang_btn': 'Idioma de leitura do aplicativo',
-      'tap_choose': 'Toque para escolher',
-      'search_lang': 'Pesquisar idioma...',
-      'name_label': 'Seu nome ou apelido',
-      'weight_label': 'Peso aproximado (kg)',
-      'voice_lang_btn': 'Idioma da voz do aplicativo',
-      'ok': 'OK',
-      'invalid_input': 'Preencha os 4 campos obrigatórios e digite um peso válido (20 a 250 kg).',
-      'perm_title': 'Permissões Necessárias',
-      'perm_desc': 'Libere estas 2 permissões uma única vez para o alarme tocar na hora certa mesmo com a tela bloqueada.',
-      'perm_notif': '1. Notificações e Alertas de Alarme',
-      'perm_bat': '2. Uso Irrestrito de Bateria',
-      'bat_guide_title': 'Uso Irrestrito de Bateria',
-      'bat_guide_msg': 'Na próxima tela, selecione "Nenhuma restrição" (ou "Sem restrições") para o alarme tocar sempre na hora certa.',
-      'grant': 'Permitir',
-      'granted': 'Permitido',
-      'continue': 'Continuar',
-      'table_title': 'Sua Tabela Diária de Água (Estudos Mundiais)',
-      'good_water': 'Quantidade Boa (30 mL/kg)',
-      'optimal_water': 'Quantidade Ótima (35 mL/kg)',
-      'times_day': 'Vezes recomendadas por dia',
-      'study_tip': 'Estudos mundiais indicam beber água distribuída ao longo do dia. Use os botões inteligentes abaixo ou edite livremente:',
-      'btn_good_table': 'Ativar Tabela Boa',
-      'btn_opt_table': 'Ativar Tabela Ótima',
-      'btn_reset_alarms': 'Reiniciar Alarmes',
-      'health_note': 'Referência geral de bem-estar diário. Não substitui orientação médica.',
-      'alarm_n': 'Alarme',
-      'tap_time': 'Definir hora',
-      'dup_time': 'Esse horário já foi escolhido em outro alarme.',
-      'confirm_or_remove': 'Confirme todos os alarmes ou remova os que não deseja usar para salvar.',
-      'ads_title': 'Ativar Sequência de Alarmes',
-      'ads_sub': 'Internet obrigatória para carregar os anúncios. Depois de ativado, funciona 100% offline.',
-      'plan_1': 'Assista 1 anúncio e ative essa sequência de alarmes',
-      'plan_3': 'Assista 3 anúncios e ative essa sequência por 3 dias',
-      'plan_7': 'Assista 5 anúncios e ative essa sequência por 7 dias',
-      'edit_times': 'Editar Horários dos Alarmes',
-      'no_net': 'Sem conexão com a internet. Conecte-se para carregar o anúncio e ativar.',
-      'ad_loading': 'Carregando anúncio...',
-      'next_ad_msg': 'Assista ao próximo anúncio para ativar seu ciclo de alarmes',
-      'next_ad_btn': 'Próximo anúncio',
-      'cancel': 'Cancelar',
-      'active_status': 'Alarme de Voz Ativo',
-      'next_alarm': 'Próximo alarme',
-      'volume': 'Volume da Voz',
-      'test_alarm': 'Testar Alarme (Toque + Voz)',
-      'restart_app': 'Reiniciar',
-      'turn_off_all': 'Desligar Alarme',
-      'confirm_off_msg': 'Tem certeza que quer desligar o alarme?',
-      'ringing_title': 'Hora de Beber Água!',
-      'stop_this_alarm': 'Desligar Alarme',
-      'expired_title': 'Drink Water Voice Alarm',
-      'expired_body': 'Seu ciclo de alarmes de água terminou. Toque para reativar.',
-    },
-    'es': {
-      'app_title': 'Drink Water Voice Alarm',
-      'subtitle': 'Alarma con voz humana global que te llama por tu nombre para beber agua',
-      'app_lang_btn': 'Idioma de lectura de la aplicación',
-      'tap_choose': 'Toca para elegir',
-      'search_lang': 'Buscar idioma...',
-      'name_label': 'Tu nombre o apodo',
-      'weight_label': 'Peso aproximado (kg)',
-      'voice_lang_btn': 'Idioma de la voz',
-      'ok': 'OK',
-      'invalid_input': 'Completa los 4 campos obligatorios e ingresa un peso válido (20 a 250 kg).',
-      'perm_title': 'Permisos Necesarios',
-      'perm_desc': 'Concede estos 2 permisos una sola vez para que la alarma suene puntual incluso con la pantalla bloqueada.',
-      'perm_notif': '1. Notificaciones y Alertas de Alarma',
-      'perm_bat': '2. Uso Sin Restricciones de Batería',
-      'bat_guide_title': 'Uso Sin Restricciones de Batería',
-      'bat_guide_msg': 'En la siguiente pantalla, selecciona "Sin restricciones" para que la alarma suene siempre puntual.',
-      'grant': 'Permitir',
-      'granted': 'Permitido',
-      'continue': 'Continuar',
-      'table_title': 'Tu Tabla Diaria de Agua (Estudios Mundiales)',
-      'good_water': 'Cantidad Buena (30 mL/kg)',
-      'optimal_water': 'Cantidad Óptima (35 mL/kg)',
-      'times_day': 'Veces recomendadas al día',
-      'study_tip': 'Estudios mundiales indican beber agua repartida durante el día. Usa los botones inteligentes abajo o edita libremente:',
-      'btn_good_table': 'Activar Tabla Buena',
-      'btn_opt_table': 'Activar Tabla Óptima',
-      'btn_reset_alarms': 'Reiniciar Alarmas',
-      'health_note': 'Referencia general de bienestar diario. No sustituye consejo médico.',
-      'alarm_n': 'Alarma',
-      'tap_time': 'Definir hora',
-      'dup_time': 'Este horario ya fue elegido en otra alarma.',
-      'confirm_or_remove': 'Confirma todas las alarmas o elimina las que no deseas usar para guardar.',
-      'ads_title': 'Activar Secuencia de Alarmas',
-      'ads_sub': 'Se requiere internet para cargar los anuncios. Una vez activo, funciona 100% sin conexión.',
-      'plan_1': 'Mira 1 anuncio y activa esta secuencia de alarmas',
-      'plan_3': 'Mira 3 anuncios y activa esta secuencia por 3 días',
-      'plan_7': 'Mira 5 anuncios y activa esta secuencia por 7 días',
-      'edit_times': 'Editar Horarios de Alarmas',
-      'no_net': 'Sin conexión a internet. Conéctate para cargar el anuncio y activar.',
-      'ad_loading': 'Cargando anuncio...',
-      'next_ad_msg': 'Mira el siguiente anuncio para activar tu ciclo de alarmas',
-      'next_ad_btn': 'Siguiente anuncio',
-      'cancel': 'Cancelar',
-      'active_status': 'Alarma de Voz Activa',
-      'next_alarm': 'Próxima alarma',
-      'volume': 'Volumen de Voz',
-      'test_alarm': 'Probar Alarma (Tono + Voz)',
-      'restart_app': 'Reiniciar',
-      'turn_off_all': 'Apagar Alarma',
-      'confirm_off_msg': '¿Seguro que quieres apagar la alarma?',
-      'ringing_title': '¡Hora de Beber Agua!',
-      'stop_this_alarm': 'Apagar Alarma',
-      'expired_title': 'Drink Water Voice Alarm',
-      'expired_body': 'Tu ciclo de alarmas de agua terminó. Toca para reactivar.',
-    },
-  };
-  static const Map<String, Map<String, String>> _extra = {
-    'fr': {
-      'subtitle': 'Alarme vocale mondiale qui appelle votre nom pour boire de l’eau',
-      'app_lang_btn': 'Langue de lecture de l’application',
-      'tap_choose': 'Appuyez pour choisir',
-      'name_label': 'Votre nom ou surnom',
-      'weight_label': 'Poids approximatif (kg)',
-      'voice_lang_btn': 'Langue de la voix',
-      'table_title': 'Votre Guide Quotidien d’Eau (Études Mondiales)',
-      'good_water': 'Quantité Bonne (30 mL/kg)',
-      'optimal_water': 'Quantité Optimale (35 mL/kg)',
-      'times_day': 'Fois recommandées par jour',
-      'btn_good_table': 'Activer Table Bonne',
-      'btn_opt_table': 'Activer Table Optimale',
-      'btn_reset_alarms': 'Réinitialiser Alarmes',
-      'confirm_or_remove': 'Confirmez toutes les alarmes ou supprimez celles que vous ne voulez pas utiliser.',
-      'plan_1': 'Regardez 1 pub et activez cette séquence d’alarmes',
-      'plan_3': 'Regardez 3 pubs et activez cette séquence pendant 3 jours',
-      'plan_7': 'Regardez 5 pubs et activez cette séquence pendant 7 jours',
-      'next_ad_btn': 'Pub suivante',
-      'cancel': 'Annuler',
-      'restart_app': 'Redémarrer',
-      'turn_off_all': 'Éteindre l’alarme',
-      'confirm_off_msg': 'Voulez-vous vraiment éteindre l’alarme ?',
-    },
-    'de': {
-      'subtitle': 'Weltweiter Sprachalarm, der Ihren Namen zum Wassertrinken ruft',
-      'app_lang_btn': 'Lesesprache der App',
-      'tap_choose': 'Tippen zum Auswählen',
-      'name_label': 'Ihr Name oder Spitzname',
-      'weight_label': 'Ungefähres Gewicht (kg)',
-      'voice_lang_btn': 'Sprache der Stimme',
-      'table_title': 'Ihr Täglicher Wasserplan (Weltweite Studien)',
-      'good_water': 'Gute Menge (30 mL/kg)',
-      'optimal_water': 'Optimale Menge (35 mL/kg)',
-      'times_day': 'Empfohlene Male pro Tag',
-      'btn_good_table': 'Gute Tabelle Aktivieren',
-      'btn_opt_table': 'Optimale Tabelle Aktivieren',
-      'btn_reset_alarms': 'Alarme Zurücksetzen',
-      'confirm_or_remove': 'Bestätigen Sie alle Alarme oder entfernen Sie nicht benötigte Alarme.',
-      'plan_1': '1 Anzeige ansehen und diese Alarmfolge aktivieren',
-      'plan_3': '3 Anzeigen ansehen und diese Folge für 3 Tage aktivieren',
-      'plan_7': '5 Anzeigen ansehen und diese Folge für 7 Tage aktivieren',
-      'next_ad_btn': 'Nächste Anzeige',
-      'cancel': 'Abbrechen',
-      'restart_app': 'Neustart',
-      'turn_off_all': 'Alarm ausschalten',
-      'confirm_off_msg': 'Möchten Sie den Alarm wirklich ausschalten?',
-    },
-    'it': {
-      'subtitle': 'Sveglia vocale globale che chiama il tuo nome per bere acqua',
-      'app_lang_btn': 'Lingua di lettura dell’app',
-      'tap_choose': 'Tocca per scegliere',
-      'name_label': 'Il tuo nome o soprannome',
-      'weight_label': 'Peso approssimativo (kg)',
-      'voice_lang_btn': 'Lingua della voce',
-      'table_title': 'La Tua Tabella Giornaliera dell’Acqua (Studi Mondiali)',
-      'good_water': 'Quantità Buona (30 mL/kg)',
-      'optimal_water': 'Quantità Ottimale (35 mL/kg)',
-      'times_day': 'Volte consigliate al giorno',
-      'btn_good_table': 'Attiva Tabella Buona',
-      'btn_opt_table': 'Attiva Tabella Ottimale',
-      'btn_reset_alarms': 'Ripristina Sveglie',
-      'confirm_or_remove': 'Conferma tutte le sveglie o rimuovi quelle che non desideri usare.',
-      'plan_1': 'Guarda 1 annuncio e attiva questa sequenza di sveglie',
-      'plan_3': 'Guarda 3 annunci e attiva questa sequenza per 3 giorni',
-      'plan_7': 'Guarda 5 annunci e attiva questa sequenza per 7 giorni',
-      'next_ad_btn': 'Prossimo annuncio',
-      'cancel': 'Annulla',
-      'restart_app': 'Riavvia',
-      'turn_off_all': 'Spegni Sveglia',
-      'confirm_off_msg': 'Sei sicuro di voler spegnere la sveglia?',
-    },
-  };
-
-  static String t(String langCode, String key) {
-    final base = _data[langCode] ?? _extra[langCode];
-    if (base != null && base.containsKey(key)) return base[key]!;
-    return _data['en']![key] ?? key;
-  }
 }
 
 class AdBannerBox extends StatefulWidget {
@@ -471,6 +175,122 @@ class _DrinkWaterVoiceAppState extends State<DrinkWaterVoiceApp> {
   }
 }
 
+class MainFlowHost extends StatefulWidget {
+  final int initialScreen;
+  final String initAppLang;
+  final String initVoiceLang;
+  final String initName;
+  final double initWeight;
+  final List<String> initTimes;
+  final double initVolume;
+
+  const MainFlowHost({
+    super.key,
+    required this.initialScreen,
+    required this.initAppLang,
+    required this.initVoiceLang,
+    required this.initName,
+    required this.initWeight,
+    required this.initTimes,
+    required this.initVolume,
+  });
+
+  @override
+  State<MainFlowHost> createState() => _MainFlowHostState();
+}
+
+class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver {
+  static const MethodChannel _ch = MethodChannel('com.lazaro.drinkwatervoice/native');
+  late int _screen;
+  late String _appLang;
+  late String _voiceLang;
+  late TextEditingController _nameCtrl;
+  late TextEditingController _weightCtrl;
+  late List<String> _alarmTimes;
+  List<String> _backupAlarmTimes = [];
+  late double _volume;
+
+  bool _notifGranted = false;
+  bool _batGranted = false;
+  String _nextAlarmFormatted = '--:--';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _screen = widget.initialScreen;
+    _appLang = widget.initAppLang;
+    _voiceLang = widget.initVoiceLang;
+    _nameCtrl = TextEditingController(text: widget.initName);
+    _weightCtrl = TextEditingController(
+      text: widget.initWeight > 0 ? widget.initWeight.toStringAsFixed(0) : '',
+    );
+    _alarmTimes = List<String>.from(widget.initTimes);
+    _backupAlarmTimes = List<String>.from(widget.initTimes);
+    _volume = widget.initVolume;
+    _refreshPermissionsAndState();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _nameCtrl.dispose();
+    _weightCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshPermissionsAndState();
+      Future.delayed(const Duration(milliseconds: 500), _refreshPermissionsAndState);
+      Future.delayed(const Duration(milliseconds: 1200), _refreshPermissionsAndState);
+    }
+  }
+
+  Future<void> _refreshPermissionsAndState() async {
+    final nOk = await Permission.notification.isGranted;
+    final bOk = (await _ch.invokeMethod('isBatteryUnrestricted') as bool?) ?? false;
+    final cycle = Map<String, dynamic>.from(await _ch.invokeMethod('getCycleState') as Map);
+    final isActive = (cycle['active'] as bool?) ?? false;
+    final nextTs = (cycle['nextAlarmTs'] as num?)?.toInt() ?? 0;
+
+    String nextStr = '--:--';
+    if (nextTs > 0) {
+      final dt = DateTime.fromMillisecondsSinceEpoch(nextTs);
+      final hh = dt.hour.toString().padLeft(2, '0');
+      final mm = dt.minute.toString().padLeft(2, '0');
+      nextStr = '$hh:$mm';
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _notifGranted = nOk;
+      _batGranted = bOk;
+      _nextAlarmFormatted = nextStr;
+      if (_screen == 4 && !isActive) {
+        _screen = 3;
+      }
+    });
+  }
+
+  int _goodCount(double kg) => ((kg * 30.0) / 250.0).round().clamp(3, 30);
+  int _optimalCount(double kg) => ((kg * 35.0) / 250.0).round().clamp(3, 35);
+
+  List<String> _generateDaytimeSchedule(int count) {
+    const int startMin = 7 * 60 + 30;
+    const int endMin = 21 * 60 + 30;
+    if (count <= 1) return ['09:00'];
+    final double step = (endMin - startMin) / (count - 1);
+    return List.generate(count, (i) {
+      final totalMin = (startMin + (step * i)).round();
+      final hh = (totalMin ~/ 60).toString().padLeft(2, '0');
+      final mm = (totalMin % 60).toString().padLeft(2, '0');
+      return '$hh:$mm';
+    });
+  }
+
+  String tr(String key) => AppTexts.t(_appLang.isEmpty ? 'en' : _appLang, key);
   void _openLanguagePicker({required bool isAppReadingLang}) {
     String query = '';
     String tempSelected = isAppReadingLang ? _appLang : _voiceLang;
@@ -601,6 +421,7 @@ class _DrinkWaterVoiceAppState extends State<DrinkWaterVoiceApp> {
       _screen = (_notifGranted && _batGranted) ? 2 : 1;
     });
   }
+
   Widget _buildSetupScreen() {
     final appLangObj = _appLang.isEmpty
         ? null
@@ -791,6 +612,7 @@ class _DrinkWaterVoiceAppState extends State<DrinkWaterVoiceApp> {
       ],
     );
   }
+
 
   Future<void> _pickAlarmTime(int index) async {
     TimeOfDay initial = const TimeOfDay(hour: 8, minute: 0);
@@ -1012,6 +834,7 @@ class _DrinkWaterVoiceAppState extends State<DrinkWaterVoiceApp> {
       ],
     );
   }
+
   Future<void> _startRewardedSequence({required int requiredAds, required int daysCount}) async {
     final online = (await _ch.invokeMethod('hasInternet') as bool?) ?? false;
     if (!online) {
@@ -1140,6 +963,7 @@ class _DrinkWaterVoiceAppState extends State<DrinkWaterVoiceApp> {
     );
     return completer.future;
   }
+
   Widget _buildAdsScreen() {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
