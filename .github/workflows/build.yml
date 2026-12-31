@@ -21,7 +21,7 @@ jobs:
           flutter-version: '3.29.0'
           channel: 'stable'
 
-      - name: Generate clean Android scaffold and Manifest
+      - name: Generate clean Android scaffold SDK 36 and Manifest
         run: |
           rm -f android/app/src/main/AndroidManifest.xml
           flutter create --platforms=android --org com.lazaro --project-name drinkwatervoice .
@@ -81,6 +81,8 @@ jobs:
           bg = "android/app/build.gradle.kts"
           if os.path.exists(bg):
               bgt = open(bg).read()
+              bgt = re.sub(r"compileSdk\s*=\s*[^\s]+", "compileSdk = 36", bgt)
+              bgt = re.sub(r"targetSdk\s*=\s*[^\s]+", "targetSdk = 36", bgt)
               bgt = bgt.replace("getByName(\"release\") {", "getByName(\"release\") {\n            proguardFiles(getDefaultProguardFile(\"proguard-android-optimize.txt\"), \"proguard-rules.pro\")")
               open(bg, "w").write(bgt)
           s = "android/settings.gradle.kts"
