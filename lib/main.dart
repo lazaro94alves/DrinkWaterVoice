@@ -7,51 +7,58 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+    ),
+  );
   MobileAds.instance.initialize();
   runApp(const DrinkWaterVoiceApp());
 }
 
 class WorldLanguage {
   final String code;
+  final String flag;
   final String nativeName;
   final String voiceLocale;
-  const WorldLanguage(this.code, this.nativeName, this.voiceLocale);
+  const WorldLanguage(this.code, this.flag, this.nativeName, this.voiceLocale);
 }
 
 const List<WorldLanguage> kWorldLanguages = [
-  WorldLanguage('en', 'English', 'en-US'),
-  WorldLanguage('pt', 'Português', 'pt-BR'),
-  WorldLanguage('es', 'Español', 'es-ES'),
-  WorldLanguage('fr', 'Français', 'fr-FR'),
-  WorldLanguage('de', 'Deutsch', 'de-DE'),
-  WorldLanguage('it', 'Italiano', 'it-IT'),
-  WorldLanguage('ru', 'Русский', 'ru-RU'),
-  WorldLanguage('ar', 'العربية', 'ar-SA'),
-  WorldLanguage('hi', 'हिन्दी', 'hi-IN'),
-  WorldLanguage('ja', '日本語', 'ja-JP'),
-  WorldLanguage('ko', '한국어', 'ko-KR'),
-  WorldLanguage('zh', '中文', 'zh-CN'),
-  WorldLanguage('tr', 'Türkçe', 'tr-TR'),
-  WorldLanguage('pl', 'Polski', 'pl-PL'),
-  WorldLanguage('nl', 'Nederlands', 'nl-NL'),
-  WorldLanguage('id', 'Bahasa Indonesia', 'id-ID'),
-  WorldLanguage('vi', 'Tiếng Việt', 'vi-VN'),
-  WorldLanguage('th', 'ไทย', 'th-TH'),
-  WorldLanguage('uk', 'Українська', 'uk-UA'),
-  WorldLanguage('ro', 'Română', 'ro-RO'),
-  WorldLanguage('sv', 'Svenska', 'sv-SE'),
-  WorldLanguage('el', 'Ελληνικά', 'el-GR'),
-  WorldLanguage('he', 'עברית', 'he-IL'),
-  WorldLanguage('bn', 'বাংলা', 'bn-BD'),
-  WorldLanguage('ur', 'اردو', 'ur-PK'),
-  WorldLanguage('fa', 'فارسی', 'fa-IR'),
-  WorldLanguage('sw', 'Kiswahili', 'sw-KE'),
-  WorldLanguage('ms', 'Bahasa Melayu', 'ms-MY'),
-  WorldLanguage('cs', 'Čeština', 'cs-CZ'),
-  WorldLanguage('hu', 'Magyar', 'hu-HU'),
-  WorldLanguage('fi', 'Suomi', 'fi-FI'),
-  WorldLanguage('no', 'Norsk', 'no-NO'),
-  WorldLanguage('da', 'Dansk', 'da-DK'),
+  WorldLanguage('en', '🇺🇸', 'English', 'en-US'),
+  WorldLanguage('pt', '🇧🇷', 'Português', 'pt-BR'),
+  WorldLanguage('es', '🇪🇸', 'Español', 'es-ES'),
+  WorldLanguage('fr', '🇫🇷', 'Français', 'fr-FR'),
+  WorldLanguage('de', '🇩🇪', 'Deutsch', 'de-DE'),
+  WorldLanguage('it', '🇮🇹', 'Italiano', 'it-IT'),
+  WorldLanguage('ru', '🇷🇺', 'Русский', 'ru-RU'),
+  WorldLanguage('ar', '🇸🇦', 'العربية', 'ar-SA'),
+  WorldLanguage('hi', '🇮🇳', 'हिन्दी', 'hi-IN'),
+  WorldLanguage('ja', '🇯🇵', '日本語', 'ja-JP'),
+  WorldLanguage('ko', '🇰🇷', '한국어', 'ko-KR'),
+  WorldLanguage('zh', '🇨🇳', '中文', 'zh-CN'),
+  WorldLanguage('tr', '🇹🇷', 'Türkçe', 'tr-TR'),
+  WorldLanguage('pl', '🇵🇱', 'Polski', 'pl-PL'),
+  WorldLanguage('nl', '🇳🇱', 'Nederlands', 'nl-NL'),
+  WorldLanguage('id', '🇮🇩', 'Bahasa Indonesia', 'id-ID'),
+  WorldLanguage('vi', '🇻🇳', 'Tiếng Việt', 'vi-VN'),
+  WorldLanguage('th', '🇹🇭', 'ไทย', 'th-TH'),
+  WorldLanguage('uk', '🇺🇦', 'Українська', 'uk-UA'),
+  WorldLanguage('ro', '🇷🇴', 'Română', 'ro-RO'),
+  WorldLanguage('sv', '🇸🇪', 'Svenska', 'sv-SE'),
+  WorldLanguage('el', '🇬🇷', 'Ελληνικά', 'el-GR'),
+  WorldLanguage('he', '🇮🇱', 'עברית', 'he-IL'),
+  WorldLanguage('bn', '🇧🇩', 'বাংলা', 'bn-BD'),
+  WorldLanguage('ur', '🇵🇰', 'اردو', 'ur-PK'),
+  WorldLanguage('fa', '🇮🇷', 'فارسی', 'fa-IR'),
+  WorldLanguage('sw', '🇰🇪', 'Kiswahili', 'sw-KE'),
+  WorldLanguage('ms', '🇲🇾', 'Bahasa Melayu', 'ms-MY'),
+  WorldLanguage('cs', '🇨🇿', 'Čeština', 'cs-CZ'),
+  WorldLanguage('hu', '🇭🇺', 'Magyar', 'hu-HU'),
+  WorldLanguage('fi', '🇫🇮', 'Suomi', 'fi-FI'),
+  WorldLanguage('no', '🇳🇴', 'Norsk', 'no-NO'),
+  WorldLanguage('da', '🇩🇰', 'Dansk', 'da-DK'),
 ];
 
 class AppTexts {
@@ -59,19 +66,20 @@ class AppTexts {
     'en': {
       'app_title': 'Drink Water Voice Alarm',
       'subtitle': 'Global human voice alarm that calls your name to drink water',
-      'select_lang': 'Choose your language (Screen + Voice)',
-      'all_langs': 'All World Languages (33+)',
+      'app_lang_btn': 'App reading language',
+      'tap_choose': 'Tap to choose',
       'search_lang': 'Search language...',
       'name_label': 'Your name or nickname',
       'weight_label': 'Approximate weight (kg)',
       'voice_lang_btn': 'Voice language',
       'ok': 'OK',
-      'privacy': 'Privacy Policy',
-      'invalid_input': 'Enter your name and a valid weight (20 to 250 kg).',
+      'invalid_input': 'Fill all 4 fields and enter a valid weight (20 to 250 kg).',
       'perm_title': 'Required Permissions',
       'perm_desc': 'Grant these 2 permissions once so the voice alarm rings on time even with screen locked.',
       'perm_notif': '1. Notifications & Alarm Alerts',
       'perm_bat': '2. Unrestricted Battery Usage',
+      'bat_guide_title': 'Unrestricted Battery Usage',
+      'bat_guide_msg': 'On the next screen, select "No restrictions" (or "Unrestricted") so your alarm rings on time.',
       'grant': 'Allow',
       'granted': 'Allowed',
       'continue': 'Continue',
@@ -79,12 +87,15 @@ class AppTexts {
       'good_water': 'Good Amount (30 mL/kg)',
       'optimal_water': 'Optimal Amount (35 mL/kg)',
       'times_day': 'Recommended times per day',
-      'study_tip': 'World studies recommend drinking water spread throughout the day (for example, every 30 minutes or 1 hour). Set your alarm times freely below:',
+      'study_tip': 'World studies recommend drinking water spread throughout the day. Use the smart buttons below or set your times freely:',
+      'btn_good_table': 'Activate Good Table',
+      'btn_opt_table': 'Activate Optimal Table',
+      'btn_reset_alarms': 'Reset Alarms',
       'health_note': 'General daily wellness reference. Not a substitute for medical advice.',
       'alarm_n': 'Alarm',
-      'tap_time': 'Tap to set time',
+      'tap_time': 'Set time',
       'dup_time': 'This time is already set on another alarm.',
-      'fill_all_times': 'Please set all alarm times before continuing.',
+      'confirm_or_remove': 'Confirm all alarms or remove the ones you do not want to use to save.',
       'ads_title': 'Activate Alarm Sequence',
       'ads_sub': 'Internet required to load rewarded ads. Once active, alarms work 100% offline.',
       'plan_1': 'Watch 1 ad & activate this alarm sequence',
@@ -102,6 +113,7 @@ class AppTexts {
       'test_alarm': 'Test Alarm (Melody + Voice)',
       'restart_app': 'Restart',
       'turn_off_all': 'Turn Off Alarm',
+      'confirm_off_msg': 'Are you sure you want to turn off the alarm?',
       'ringing_title': 'Time to Drink Water!',
       'stop_this_alarm': 'Turn Off Alarm',
       'expired_title': 'Drink Water Voice Alarm',
@@ -110,19 +122,20 @@ class AppTexts {
     'pt': {
       'app_title': 'Drink Water Voice Alarm',
       'subtitle': 'Alarme com voz humana global que chama pelo seu nome para beber água',
-      'select_lang': 'Escolha seu idioma (Tela + Voz)',
-      'all_langs': 'Todos os Idiomas Mundiais (33+)',
+      'app_lang_btn': 'Idioma de leitura do aplicativo',
+      'tap_choose': 'Toque para escolher',
       'search_lang': 'Pesquisar idioma...',
       'name_label': 'Seu nome ou apelido',
       'weight_label': 'Peso aproximado (kg)',
-      'voice_lang_btn': 'Idioma da voz',
+      'voice_lang_btn': 'Idioma da voz do aplicativo',
       'ok': 'OK',
-      'privacy': 'Política de Privacidade',
-      'invalid_input': 'Digite seu nome e um peso aproximado válido (20 a 250 kg).',
+      'invalid_input': 'Preencha os 4 campos obrigatórios e digite um peso válido (20 a 250 kg).',
       'perm_title': 'Permissões Necessárias',
       'perm_desc': 'Libere estas 2 permissões uma única vez para o alarme tocar na hora certa mesmo com a tela bloqueada.',
       'perm_notif': '1. Notificações e Alertas de Alarme',
       'perm_bat': '2. Uso Irrestrito de Bateria',
+      'bat_guide_title': 'Uso Irrestrito de Bateria',
+      'bat_guide_msg': 'Na próxima tela, selecione "Nenhuma restrição" (ou "Sem restrições") para o alarme tocar sempre na hora certa.',
       'grant': 'Permitir',
       'granted': 'Permitido',
       'continue': 'Continuar',
@@ -130,12 +143,15 @@ class AppTexts {
       'good_water': 'Quantidade Boa (30 mL/kg)',
       'optimal_water': 'Quantidade Ótima (35 mL/kg)',
       'times_day': 'Vezes recomendadas por dia',
-      'study_tip': 'Estudos mundiais indicam que você deve beber água distribuída ao longo do dia (por exemplo, de meia em meia hora ou a cada 1 hora). Escolha seus horários livremente abaixo:',
+      'study_tip': 'Estudos mundiais indicam beber água distribuída ao longo do dia. Use os botões inteligentes abaixo ou edite livremente:',
+      'btn_good_table': 'Ativar Tabela Boa',
+      'btn_opt_table': 'Ativar Tabela Ótima',
+      'btn_reset_alarms': 'Reiniciar Alarmes',
       'health_note': 'Referência geral de bem-estar diário. Não substitui orientação médica.',
       'alarm_n': 'Alarme',
-      'tap_time': 'Toque para definir hora',
+      'tap_time': 'Definir hora',
       'dup_time': 'Esse horário já foi escolhido em outro alarme.',
-      'fill_all_times': 'Preencha todos os horários dos alarmes antes de continuar.',
+      'confirm_or_remove': 'Confirme todos os alarmes ou remova os que não deseja usar para salvar.',
       'ads_title': 'Ativar Sequência de Alarmes',
       'ads_sub': 'Internet obrigatória para carregar os anúncios. Depois de ativado, funciona 100% offline.',
       'plan_1': 'Assista 1 anúncio e ative essa sequência de alarmes',
@@ -153,6 +169,7 @@ class AppTexts {
       'test_alarm': 'Testar Alarme (Toque + Voz)',
       'restart_app': 'Reiniciar',
       'turn_off_all': 'Desligar Alarme',
+      'confirm_off_msg': 'Tem certeza que quer desligar o alarme?',
       'ringing_title': 'Hora de Beber Água!',
       'stop_this_alarm': 'Desligar Alarme',
       'expired_title': 'Drink Water Voice Alarm',
@@ -161,19 +178,20 @@ class AppTexts {
     'es': {
       'app_title': 'Drink Water Voice Alarm',
       'subtitle': 'Alarma con voz humana global que te llama por tu nombre para beber agua',
-      'select_lang': 'Elige tu idioma (Pantalla + Voz)',
-      'all_langs': 'Todos los Idiomas Mundiales (33+)',
+      'app_lang_btn': 'Idioma de lectura de la aplicación',
+      'tap_choose': 'Toca para elegir',
       'search_lang': 'Buscar idioma...',
       'name_label': 'Tu nombre o apodo',
       'weight_label': 'Peso aproximado (kg)',
       'voice_lang_btn': 'Idioma de la voz',
       'ok': 'OK',
-      'privacy': 'Política de Privacidad',
-      'invalid_input': 'Ingresa tu nombre y un peso aproximado válido (20 a 250 kg).',
+      'invalid_input': 'Completa los 4 campos obligatorios e ingresa un peso válido (20 a 250 kg).',
       'perm_title': 'Permisos Necesarios',
       'perm_desc': 'Concede estos 2 permisos una sola vez para que la alarma suene puntual incluso con la pantalla bloqueada.',
       'perm_notif': '1. Notificaciones y Alertas de Alarma',
       'perm_bat': '2. Uso Sin Restricciones de Batería',
+      'bat_guide_title': 'Uso Sin Restricciones de Batería',
+      'bat_guide_msg': 'En la siguiente pantalla, selecciona "Sin restricciones" para que la alarma suene siempre puntual.',
       'grant': 'Permitir',
       'granted': 'Permitido',
       'continue': 'Continuar',
@@ -181,12 +199,15 @@ class AppTexts {
       'good_water': 'Cantidad Buena (30 mL/kg)',
       'optimal_water': 'Cantidad Óptima (35 mL/kg)',
       'times_day': 'Veces recomendadas al día',
-      'study_tip': 'Estudios mundiales indican que debes beber agua repartida durante el día (por ejemplo, cada media hora o cada 1 hora). Elige tus horarios libremente abajo:',
+      'study_tip': 'Estudios mundiales indican beber agua repartida durante el día. Usa los botones inteligentes abajo o edita libremente:',
+      'btn_good_table': 'Activar Tabla Buena',
+      'btn_opt_table': 'Activar Tabla Óptima',
+      'btn_reset_alarms': 'Reiniciar Alarmas',
       'health_note': 'Referencia general de bienestar diario. No sustituye consejo médico.',
       'alarm_n': 'Alarma',
-      'tap_time': 'Toca para definir hora',
+      'tap_time': 'Definir hora',
       'dup_time': 'Este horario ya fue elegido en otra alarma.',
-      'fill_all_times': 'Completa todos los horarios de las alarmas antes de continuar.',
+      'confirm_or_remove': 'Confirma todas las alarmas o elimina las que no deseas usar para guardar.',
       'ads_title': 'Activar Secuencia de Alarmas',
       'ads_sub': 'Se requiere internet para cargar los anuncios. Una vez activo, funciona 100% sin conexión.',
       'plan_1': 'Mira 1 anuncio y activa esta secuencia de alarmas',
@@ -204,6 +225,7 @@ class AppTexts {
       'test_alarm': 'Probar Alarma (Tono + Voz)',
       'restart_app': 'Reiniciar',
       'turn_off_all': 'Apagar Alarma',
+      'confirm_off_msg': '¿Seguro que quieres apagar la alarma?',
       'ringing_title': '¡Hora de Beber Agua!',
       'stop_this_alarm': 'Apagar Alarma',
       'expired_title': 'Drink Water Voice Alarm',
@@ -213,13 +235,19 @@ class AppTexts {
   static const Map<String, Map<String, String>> _extra = {
     'fr': {
       'subtitle': 'Alarme vocale mondiale qui appelle votre nom pour boire de l’eau',
-      'select_lang': 'Choisissez votre langue (Écran + Voix)',
+      'app_lang_btn': 'Langue de lecture de l’application',
+      'tap_choose': 'Appuyez pour choisir',
       'name_label': 'Votre nom ou surnom',
       'weight_label': 'Poids approximatif (kg)',
+      'voice_lang_btn': 'Langue de la voix',
       'table_title': 'Votre Guide Quotidien d’Eau (Études Mondiales)',
       'good_water': 'Quantité Bonne (30 mL/kg)',
       'optimal_water': 'Quantité Optimale (35 mL/kg)',
       'times_day': 'Fois recommandées par jour',
+      'btn_good_table': 'Activer Table Bonne',
+      'btn_opt_table': 'Activer Table Optimale',
+      'btn_reset_alarms': 'Réinitialiser Alarmes',
+      'confirm_or_remove': 'Confirmez toutes les alarmes ou supprimez celles que vous ne voulez pas utiliser.',
       'plan_1': 'Regardez 1 pub et activez cette séquence d’alarmes',
       'plan_3': 'Regardez 3 pubs et activez cette séquence pendant 3 jours',
       'plan_7': 'Regardez 5 pubs et activez cette séquence pendant 7 jours',
@@ -227,16 +255,23 @@ class AppTexts {
       'cancel': 'Annuler',
       'restart_app': 'Redémarrer',
       'turn_off_all': 'Éteindre l’alarme',
+      'confirm_off_msg': 'Voulez-vous vraiment éteindre l’alarme ?',
     },
     'de': {
       'subtitle': 'Weltweiter Sprachalarm, der Ihren Namen zum Wassertrinken ruft',
-      'select_lang': 'Wählen Sie Ihre Sprache (Bildschirm + Stimme)',
+      'app_lang_btn': 'Lesesprache der App',
+      'tap_choose': 'Tippen zum Auswählen',
       'name_label': 'Ihr Name oder Spitzname',
       'weight_label': 'Ungefähres Gewicht (kg)',
+      'voice_lang_btn': 'Sprache der Stimme',
       'table_title': 'Ihr Täglicher Wasserplan (Weltweite Studien)',
       'good_water': 'Gute Menge (30 mL/kg)',
       'optimal_water': 'Optimale Menge (35 mL/kg)',
       'times_day': 'Empfohlene Male pro Tag',
+      'btn_good_table': 'Gute Tabelle Aktivieren',
+      'btn_opt_table': 'Optimale Tabelle Aktivieren',
+      'btn_reset_alarms': 'Alarme Zurücksetzen',
+      'confirm_or_remove': 'Bestätigen Sie alle Alarme oder entfernen Sie nicht benötigte Alarme.',
       'plan_1': '1 Anzeige ansehen und diese Alarmfolge aktivieren',
       'plan_3': '3 Anzeigen ansehen und diese Folge für 3 Tage aktivieren',
       'plan_7': '5 Anzeigen ansehen und diese Folge für 7 Tage aktivieren',
@@ -244,16 +279,23 @@ class AppTexts {
       'cancel': 'Abbrechen',
       'restart_app': 'Neustart',
       'turn_off_all': 'Alarm ausschalten',
+      'confirm_off_msg': 'Möchten Sie den Alarm wirklich ausschalten?',
     },
     'it': {
       'subtitle': 'Sveglia vocale globale che chiama il tuo nome per bere acqua',
-      'select_lang': 'Scegli la tua lingua (Schermo + Voce)',
+      'app_lang_btn': 'Lingua di lettura dell’app',
+      'tap_choose': 'Tocca per scegliere',
       'name_label': 'Il tuo nome o soprannome',
       'weight_label': 'Peso approssimativo (kg)',
+      'voice_lang_btn': 'Lingua della voce',
       'table_title': 'La Tua Tabella Giornaliera dell’Acqua (Studi Mondiali)',
       'good_water': 'Quantità Buona (30 mL/kg)',
       'optimal_water': 'Quantità Ottimale (35 mL/kg)',
       'times_day': 'Volte consigliate al giorno',
+      'btn_good_table': 'Attiva Tabella Buona',
+      'btn_opt_table': 'Attiva Tabella Ottimale',
+      'btn_reset_alarms': 'Ripristina Sveglie',
+      'confirm_or_remove': 'Conferma tutte le sveglie o rimuovi quelle che non desideri usare.',
       'plan_1': 'Guarda 1 annuncio e attiva questa sequenza di sveglie',
       'plan_3': 'Guarda 3 annunci e attiva questa sequenza per 3 giorni',
       'plan_7': 'Guarda 5 annunci e attiva questa sequenza per 7 giorni',
@@ -261,6 +303,7 @@ class AppTexts {
       'cancel': 'Annulla',
       'restart_app': 'Riavvia',
       'turn_off_all': 'Spegni Sveglia',
+      'confirm_off_msg': 'Sei sicuro di voler spegnere la sveglia?',
     },
   };
 
@@ -324,12 +367,11 @@ class DrinkWaterVoiceApp extends StatefulWidget {
 
 class _DrinkWaterVoiceAppState extends State<DrinkWaterVoiceApp> {
   static const MethodChannel _ch = MethodChannel('com.lazaro.drinkwatervoice/native');
-  bool _isDark = true;
   bool _ready = false;
-  int _startScreen = 0; // 0=Setup, 1=Permissions, 2=Times, 3=Ads, 4=Active
+  int _startScreen = 0;
 
-  String _appLang = 'en';
-  String _voiceLang = 'en-US';
+  String _appLang = '';
+  String _voiceLang = '';
   String _userName = '';
   double _weightKg = 0;
   List<String> _alarmTimes = [];
@@ -361,9 +403,8 @@ class _DrinkWaterVoiceAppState extends State<DrinkWaterVoiceApp> {
     final batOk = (results[3] as bool?) ?? false;
     final notifOk = (results[4] as bool?) ?? false;
 
-    _isDark = prefs.getBool('is_dark') ?? true;
-    _appLang = prefs.getString('app_lang') ?? 'en';
-    _voiceLang = prefs.getString('voice_lang') ?? 'en-US';
+    _appLang = prefs.getString('app_lang') ?? '';
+    _voiceLang = prefs.getString('voice_lang') ?? '';
     _userName = prefs.getString('user_name') ?? '';
     _weightKg = prefs.getDouble('weight_kg') ?? 0;
     _alarmTimes = prefs.getStringList('alarm_times') ?? [];
@@ -394,31 +435,30 @@ class _DrinkWaterVoiceAppState extends State<DrinkWaterVoiceApp> {
     }
   }
 
-  void _toggleTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() => _isDark = !_isDark);
-    await prefs.setBool('is_dark', _isDark);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final bg = _isDark ? const Color(0xFF0B141A) : const Color(0xFFF3F8F6);
-    final fg = _isDark ? Colors.white : const Color(0xFF102027);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Drink Water Voice Alarm',
       theme: ThemeData(
-        brightness: _isDark ? Brightness.dark : Brightness.light,
-        scaffoldBackgroundColor: bg,
-        colorSchemeSeed: const Color(0xFF1E88E5),
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: const Color(0xFFE6F7F0),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF1E88E5),
+          primary: const Color(0xFF1E88E5),
+          secondary: const Color(0xFF1B8A5A),
+          surface: Colors.white,
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
         useMaterial3: true,
       ),
       home: !_ready
-          ? Scaffold(backgroundColor: const Color(0xFF0B141A), body: const SizedBox.shrink())
+          ? const Scaffold(backgroundColor: Color(0xFFE6F7F0), body: SizedBox.shrink())
           : MainFlowHost(
-              isDark: _isDark,
-              fgColor: fg,
-              onToggleTheme: _toggleTheme,
               initialScreen: _startScreen,
               initAppLang: _appLang,
               initVoiceLang: _voiceLang,
@@ -431,131 +471,16 @@ class _DrinkWaterVoiceAppState extends State<DrinkWaterVoiceApp> {
   }
 }
 
-class MainFlowHost extends StatefulWidget {
-  final bool isDark;
-  final Color fgColor;
-  final VoidCallback onToggleTheme;
-  final int initialScreen;
-  final String initAppLang;
-  final String initVoiceLang;
-  final String initName;
-  final double initWeight;
-  final List<String> initTimes;
-  final double initVolume;
-
-  const MainFlowHost({
-    super.key,
-    required this.isDark,
-    required this.fgColor,
-    required this.onToggleTheme,
-    required this.initialScreen,
-    required this.initAppLang,
-    required this.initVoiceLang,
-    required this.initName,
-    required this.initWeight,
-    required this.initTimes,
-    required this.initVolume,
-  });
-
-  @override
-  State<MainFlowHost> createState() => _MainFlowHostState();
-}
-
-class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver {
-  static const MethodChannel _ch = MethodChannel('com.lazaro.drinkwatervoice/native');
-  late int _screen;
-  late String _appLang;
-  late String _voiceLang;
-  late TextEditingController _nameCtrl;
-  late TextEditingController _weightCtrl;
-  late List<String> _alarmTimes;
-  late double _volume;
-
-  bool _notifGranted = false;
-  bool _batGranted = false;
-  String _nextAlarmFormatted = '--:--';
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _screen = widget.initialScreen;
-    _appLang = widget.initAppLang;
-    _voiceLang = widget.initVoiceLang;
-    _nameCtrl = TextEditingController(text: widget.initName);
-    _weightCtrl = TextEditingController(
-      text: widget.initWeight > 0 ? widget.initWeight.toStringAsFixed(0) : '',
-    );
-    _alarmTimes = List<String>.from(widget.initTimes);
-    _volume = widget.initVolume;
-    _refreshPermissionsAndState();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _nameCtrl.dispose();
-    _weightCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _refreshPermissionsAndState();
-    }
-  }
-
-  Future<void> _refreshPermissionsAndState() async {
-    final nOk = await Permission.notification.isGranted;
-    final bOk = (await _ch.invokeMethod('isBatteryUnrestricted') as bool?) ?? false;
-    final cycle = Map<String, dynamic>.from(await _ch.invokeMethod('getCycleState') as Map);
-    final isActive = (cycle['active'] as bool?) ?? false;
-    final nextTs = (cycle['nextAlarmTs'] as num?)?.toInt() ?? 0;
-
-    String nextStr = '--:--';
-    if (nextTs > 0) {
-      final dt = DateTime.fromMillisecondsSinceEpoch(nextTs);
-      final hh = dt.hour.toString().padLeft(2, '0');
-      final mm = dt.minute.toString().padLeft(2, '0');
-      nextStr = '$hh:$mm';
-    }
-
-    if (!mounted) return;
-    setState(() {
-      _notifGranted = nOk;
-      _batGranted = bOk;
-      _nextAlarmFormatted = nextStr;
-      if (_screen == 4 && !isActive) {
-        _screen = 3;
-      }
-    });
-  }
-
-  int _recommendedCount(double kg) {
-    final optimalMl = kg * 35.0;
-    final count = (optimalMl / 250.0).round();
-    return count.clamp(3, 35);
-  }
-
-  void _syncAlarmSlots(double kg) {
-    final needed = _recommendedCount(kg);
-    if (_alarmTimes.length > needed) {
-      _alarmTimes = _alarmTimes.sublist(0, needed);
-    } else {
-      while (_alarmTimes.length < needed) {
-        _alarmTimes.add('');
-      }
-    }
-  }
-
-  String tr(String key) => AppTexts.t(_appLang, key);
-  void _openLanguagePicker({required bool syncScreenLang}) {
+  void _openLanguagePicker({required bool isAppReadingLang}) {
     String query = '';
+    String tempSelected = isAppReadingLang ? _appLang : _voiceLang;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: widget.isDark ? const Color(0xFF132029) : Colors.white,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModal) {
@@ -572,7 +497,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                   bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
                 ),
                 child: SizedBox(
-                  height: MediaQuery.of(ctx).size.height * 0.65,
+                  height: MediaQuery.of(ctx).size.height * 0.68,
                   child: Column(
                     children: [
                       TextField(
@@ -583,30 +508,53 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                         ),
                         onChanged: (v) => setModal(() => query = v),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       Expanded(
                         child: ListView.builder(
                           itemCount: filtered.length,
                           itemBuilder: (_, idx) {
                             final lang = filtered[idx];
+                            final val = isAppReadingLang ? lang.code : lang.voiceLocale;
+                            final isSel = tempSelected == val;
                             return ListTile(
-                              title: Text(lang.nativeName),
-                              trailing: (syncScreenLang ? _appLang == lang.code : _voiceLang == lang.voiceLocale)
-                                  ? const Icon(Icons.check_circle, color: Color(0xFF2E7D32))
+                              leading: Text(lang.flag, style: const TextStyle(fontSize: 24)),
+                              title: Text(
+                                lang.nativeName,
+                                style: TextStyle(fontWeight: isSel ? FontWeight.bold : FontWeight.normal),
+                              ),
+                              trailing: isSel
+                                  ? const Icon(Icons.check_circle, color: Color(0xFF1B8A5A))
                                   : null,
-                              onTap: () {
-                                setState(() {
-                                  if (syncScreenLang) {
-                                    _appLang = lang.code;
-                                    _voiceLang = lang.voiceLocale;
-                                  } else {
-                                    _voiceLang = lang.voiceLocale;
-                                  }
-                                });
-                                Navigator.pop(ctx);
-                              },
+                              onTap: () => setModal(() => tempSelected = val),
                             );
                           },
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: tempSelected.isNotEmpty
+                                ? const Color(0xFF1B8A5A)
+                                : Colors.grey.shade400,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          onPressed: tempSelected.isEmpty
+                              ? null
+                              : () {
+                                  setState(() {
+                                    if (isAppReadingLang) {
+                                      _appLang = tempSelected;
+                                    } else {
+                                      _voiceLang = tempSelected;
+                                    }
+                                  });
+                                  Navigator.pop(ctx);
+                                },
+                          child: Text(tr('ok'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                         ),
                       ),
                     ],
@@ -620,14 +568,25 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
     );
   }
 
+  bool get _isSetupValid {
+    final nameOk = _nameCtrl.text.trim().isNotEmpty;
+    final w = double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.')) ?? 0;
+    return _appLang.isNotEmpty && _voiceLang.isNotEmpty && nameOk && w >= 20 && w <= 250;
+  }
+
   Future<void> _submitSetupScreen() async {
-    final name = _nameCtrl.text.trim();
-    final weight = double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.')) ?? 0;
-    if (name.isEmpty || weight < 20 || weight > 250) {
+    if (!_isSetupValid) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('invalid_input'))));
       return;
     }
-    _syncAlarmSlots(weight);
+    final name = _nameCtrl.text.trim();
+    final weight = double.parse(_weightCtrl.text.trim().replaceAll(',', '.'));
+    final needed = _optimalCount(weight);
+    if (_alarmTimes.length != needed) {
+      _alarmTimes = List<String>.filled(needed, '');
+      _backupAlarmTimes = _generateDaytimeSchedule(needed);
+    }
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('app_lang', _appLang);
     await prefs.setString('voice_lang', _voiceLang);
@@ -642,19 +601,17 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
       _screen = (_notifGranted && _batGranted) ? 2 : 1;
     });
   }
-
   Widget _buildSetupScreen() {
-    final currentLangObj = kWorldLanguages.firstWhere(
-      (l) => l.code == _appLang,
-      orElse: () => kWorldLanguages.first,
-    );
-    final currentVoiceObj = kWorldLanguages.firstWhere(
-      (l) => l.voiceLocale == _voiceLang,
-      orElse: () => currentLangObj,
-    );
+    final appLangObj = _appLang.isEmpty
+        ? null
+        : kWorldLanguages.firstWhere((l) => l.code == _appLang, orElse: () => kWorldLanguages.first);
+    final voiceLangObj = _voiceLang.isEmpty
+        ? null
+        : kWorldLanguages.firstWhere((l) => l.voiceLocale == _voiceLang, orElse: () => kWorldLanguages.first);
+    final canProceed = _isSetupValid;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
       children: [
         Center(
           child: ClipRRect(
@@ -662,111 +619,137 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             child: Image.asset('drink_water_icon_512x512.png', width: 92, height: 92),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Text(
           tr('app_title'),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0D3B2E)),
         ),
-        const SizedBox(height: 6),
-        Text(tr('subtitle'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14)),
+        const SizedBox(height: 4),
+        Text(
+          tr('subtitle'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13, color: Color(0xFF2C5347)),
+        ),
         const SizedBox(height: 18),
-        Text(tr('select_lang'), style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        Row(
-          children: ['en', 'pt', 'es'].map((code) {
-            final label = code == 'en' ? 'English' : (code == 'pt' ? 'Português' : 'Español');
-            final sel = _appLang == code;
-            return Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: sel ? const Color(0xFF2E7D32) : null,
-                    foregroundColor: sel ? Colors.white : null,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  onPressed: () {
-                    final found = kWorldLanguages.firstWhere((l) => l.code == code);
-                    setState(() {
-                      _appLang = found.code;
-                      _voiceLang = found.voiceLocale;
-                    });
-                  },
-                  child: Text(label, style: const TextStyle(fontSize: 13)),
-                ),
+        Card(
+          child: ListTile(
+            leading: Text(appLangObj?.flag ?? '🌐', style: const TextStyle(fontSize: 26)),
+            title: Text(tr('app_lang_btn'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+            subtitle: Text(
+              appLangObj != null ? appLangObj.nativeName : tr('tap_choose'),
+              style: TextStyle(
+                color: appLangObj != null ? const Color(0xFF1B8A5A) : Colors.grey.shade600,
+                fontWeight: FontWeight.bold,
               ),
-            );
-          }).toList(),
+            ),
+            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+            onTap: () => _openLanguagePicker(isAppReadingLang: true),
+          ),
         ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.public),
-          label: Text('${tr('all_langs')}: ${currentLangObj.nativeName}'),
-          onPressed: () => _openLanguagePicker(syncScreenLang: true),
-        ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         TextField(
           controller: _nameCtrl,
           maxLength: 25,
+          onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white,
             labelText: tr('name_label'),
-            prefixIcon: const Icon(Icons.person_outline),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            prefixIcon: const Icon(Icons.person_outline, color: Color(0xFF1E88E5)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         TextField(
           controller: _weightCtrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white,
             labelText: tr('weight_label'),
-            prefixIcon: const Icon(Icons.monitor_weight_outlined),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            prefixIcon: const Icon(Icons.monitor_weight_outlined, color: Color(0xFF1B8A5A)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),
         ),
         const SizedBox(height: 12),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.record_voice_over),
-          label: Text('${tr('voice_lang_btn')}: ${currentVoiceObj.nativeName}'),
-          onPressed: () => _openLanguagePicker(syncScreenLang: false),
+        Card(
+          child: ListTile(
+            leading: Text(voiceLangObj?.flag ?? '🗣️', style: const TextStyle(fontSize: 26)),
+            title: Text(tr('voice_lang_btn'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+            subtitle: Text(
+              voiceLangObj != null ? voiceLangObj.nativeName : tr('tap_choose'),
+              style: TextStyle(
+                color: voiceLangObj != null ? const Color(0xFF1E88E5) : Colors.grey.shade600,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+            onTap: () => _openLanguagePicker(isAppReadingLang: false),
+          ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1E88E5),
+              backgroundColor: canProceed ? const Color(0xFF1E88E5) : Colors.grey.shade400,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
-            onPressed: _submitSetupScreen,
+            onPressed: canProceed ? _submitSetupScreen : null,
             child: Text(tr('ok'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
           ),
         ),
       ],
     );
   }
+
+  Future<void> _openBatteryUnrestrictedWithGuide() async {
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('bat_guide_title'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        content: Text(tr('bat_guide_msg')),
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1B8A5A),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tr('continue')),
+          ),
+        ],
+      ),
+    );
+    await _ch.invokeMethod('requestBatteryUnrestricted');
+    await Future.delayed(const Duration(milliseconds: 500));
+    await _refreshPermissionsAndState();
+  }
+
   Widget _buildPermissionsScreen() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
       children: [
         const Icon(Icons.verified_user_rounded, size: 64, color: Color(0xFF1E88E5)),
         const SizedBox(height: 12),
         Text(
           tr('perm_title'),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: Color(0xFF0D3B2E)),
         ),
         const SizedBox(height: 8),
-        Text(tr('perm_desc'), textAlign: TextAlign.center),
+        Text(tr('perm_desc'), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF2C5347))),
         const SizedBox(height: 20),
         Card(
           child: ListTile(
-            title: Text(tr('perm_notif')),
+            title: Text(tr('perm_notif'), style: const TextStyle(fontWeight: FontWeight.w600)),
             trailing: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: _notifGranted ? const Color(0xFF2E7D32) : const Color(0xFF1E88E5),
+                backgroundColor: _notifGranted ? const Color(0xFF1B8A5A) : const Color(0xFF1E88E5),
                 foregroundColor: Colors.white,
               ),
               onPressed: () async {
@@ -780,17 +763,13 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
         const SizedBox(height: 10),
         Card(
           child: ListTile(
-            title: Text(tr('perm_bat')),
+            title: Text(tr('perm_bat'), style: const TextStyle(fontWeight: FontWeight.w600)),
             trailing: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: _batGranted ? const Color(0xFF2E7D32) : const Color(0xFF1E88E5),
+                backgroundColor: _batGranted ? const Color(0xFF1B8A5A) : const Color(0xFF1E88E5),
                 foregroundColor: Colors.white,
               ),
-              onPressed: () async {
-                await _ch.invokeMethod('requestBatteryUnrestricted');
-                await Future.delayed(const Duration(milliseconds: 500));
-                await _refreshPermissionsAndState();
-              },
+              onPressed: _openBatteryUnrestrictedWithGuide,
               child: Text(_batGranted ? tr('granted') : tr('grant')),
             ),
           ),
@@ -800,13 +779,12 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2E7D32),
+              backgroundColor: (_notifGranted && _batGranted) ? const Color(0xFF1B8A5A) : Colors.grey.shade400,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
-            onPressed: (_notifGranted && _batGranted)
-                ? () => setState(() => _screen = 2)
-                : null,
+            onPressed: (_notifGranted && _batGranted) ? () => setState(() => _screen = 2) : null,
             child: Text(tr('continue'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ),
         ),
@@ -838,7 +816,41 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('dup_time'))));
       return;
     }
-    setState(() => _alarmTimes[index] = formatted);
+    setState(() {
+      _alarmTimes[index] = formatted;
+      _backupAlarmTimes = List<String>.from(_alarmTimes);
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('alarm_times', _alarmTimes);
+  }
+
+  Future<void> _removeOrClearAlarm(int index) async {
+    setState(() {
+      if (_alarmTimes[index].isNotEmpty) {
+        _alarmTimes[index] = '';
+      } else if (_alarmTimes.length > 1) {
+        _alarmTimes.removeAt(index);
+      }
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('alarm_times', _alarmTimes);
+  }
+
+  Future<void> _applySmartTable(int count) async {
+    final generated = _generateDaytimeSchedule(count);
+    setState(() {
+      _alarmTimes = generated;
+      _backupAlarmTimes = List<String>.from(generated);
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('alarm_times', _alarmTimes);
+  }
+
+  Future<void> _resetAlarmsToBackup() async {
+    final weight = double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.')) ?? 70.0;
+    final fallback = _generateDaytimeSchedule(_optimalCount(weight));
+    final restored = _backupAlarmTimes.isNotEmpty ? List<String>.from(_backupAlarmTimes) : fallback;
+    setState(() => _alarmTimes = restored);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('alarm_times', _alarmTimes);
   }
@@ -847,26 +859,27 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
     final weight = double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.')) ?? 70.0;
     final goodLiters = (weight * 30.0) / 1000.0;
     final optLiters = (weight * 35.0) / 1000.0;
-    final count = _alarmTimes.length;
+    final goodTimes = _goodCount(weight);
+    final optTimes = _optimalCount(weight);
     final allFilled = _alarmTimes.isNotEmpty && _alarmTimes.every((t) => t.contains(':'));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         Card(
-          color: widget.isDark ? const Color(0xFF132631) : const Color(0xFFE3F2FD),
+          color: Colors.white,
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr('table_title'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                Text(tr('table_title'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF0D3B2E))),
                 const Divider(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(tr('good_water')),
-                    Text('${goodLiters.toStringAsFixed(2)} L', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text('${goodLiters.toStringAsFixed(2)} L ($goodTimes x)', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1E88E5))),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -874,18 +887,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(tr('optimal_water')),
-                    Text(
-                      '${optLiters.toStringAsFixed(2)} L',
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2E7D32)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(tr('times_day')),
-                    Text('$count x', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text('${optLiters.toStringAsFixed(2)} L ($optTimes x)', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1B8A5A))),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -895,46 +897,111 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
           ),
         ),
         const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E88E5).withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF1E88E5)),
-          ),
-          child: Text(tr('study_tip'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1E88E5),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                ),
+                icon: const Icon(Icons.auto_awesome, size: 18),
+                label: Text(tr('btn_good_table'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                onPressed: () => _applySmartTable(goodTimes),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1B8A5A),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                ),
+                icon: const Icon(Icons.auto_awesome, size: 18),
+                label: Text(tr('btn_opt_table'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                onPressed: () => _applySmartTable(optTimes),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        ...List.generate(count, (i) {
-          final val = _alarmTimes[i];
-          return Card(
-            child: ListTile(
-              leading: const Icon(Icons.alarm, color: Color(0xFF1E88E5)),
-              title: Text('${tr('alarm_n')} ${i + 1}'),
-              trailing: Text(
-                val.isEmpty ? tr('tap_time') : val,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: val.isEmpty ? Colors.grey : const Color(0xFF2E7D32),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.restore_rounded, size: 18),
+          label: Text(tr('btn_reset_alarms')),
+          onPressed: _resetAlarmsToBackup,
+        ),
+        const SizedBox(height: 10),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: _alarmTimes.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 1.85,
+          ),
+          itemBuilder: (_, i) {
+            final val = _alarmTimes[i];
+            return InkWell(
+              onTap: () => _pickAlarmTime(i),
+              child: Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${tr('alarm_n')} ${i + 1}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () => _removeOrClearAlarm(i),
+                            child: const Padding(
+                              padding: EdgeInsets.all(4),
+                              child: Icon(Icons.close_rounded, size: 18, color: Color(0xFFD32F2F)),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        val.isEmpty ? tr('tap_time') : val,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: val.isEmpty ? Colors.grey : const Color(0xFF1B8A5A),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              onTap: () => _pickAlarmTime(i),
-            ),
-          );
-        }),
+            );
+          },
+        ),
         const SizedBox(height: 16),
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2E7D32),
+              backgroundColor: allFilled ? const Color(0xFF1B8A5A) : Colors.grey.shade400,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             onPressed: () {
               if (!allFilled) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('fill_all_times'))));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('confirm_or_remove'))));
                 return;
               }
               setState(() => _screen = 3);
@@ -945,7 +1012,6 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
       ],
     );
   }
-
   Future<void> _startRewardedSequence({required int requiredAds, required int daysCount}) async {
     final online = (await _ch.invokeMethod('hasInternet') as bool?) ?? false;
     if (!online) {
@@ -980,7 +1046,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E7D32),
+                      backgroundColor: const Color(0xFF1B8A5A),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
@@ -1076,19 +1142,19 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   }
   Widget _buildAdsScreen() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
       children: [
-        const Icon(Icons.notifications_active_rounded, size: 58, color: Color(0xFF2E7D32)),
+        const Icon(Icons.notifications_active_rounded, size: 58, color: Color(0xFF1B8A5A)),
         const SizedBox(height: 10),
         Text(
           tr('ads_title'),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: Color(0xFF0D3B2E)),
         ),
         const SizedBox(height: 6),
-        Text(tr('ads_sub'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
+        Text(tr('ads_sub'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: Color(0xFF2C5347))),
         const SizedBox(height: 20),
-        _adOptionCard(tr('plan_1'), const Color(0xFF2E7D32), () => _startRewardedSequence(requiredAds: 1, daysCount: 1)),
+        _adOptionCard(tr('plan_1'), const Color(0xFF1B8A5A), () => _startRewardedSequence(requiredAds: 1, daysCount: 1)),
         const SizedBox(height: 12),
         _adOptionCard(tr('plan_3'), const Color(0xFF1E88E5), () => _startRewardedSequence(requiredAds: 3, daysCount: 3)),
         const SizedBox(height: 12),
@@ -1120,15 +1186,54 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
     );
   }
 
+  Future<void> _confirmAndTurnOffAll() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(
+          tr('confirm_off_msg'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(tr('cancel'), style: const TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 8),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFD32F2F),
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(tr('ok'), style: const TextStyle(fontWeight: FontWeight.bold)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    await _ch.invokeMethod('cancelAllAlarms');
+    if (!mounted) return;
+    setState(() => _screen = 2);
+  }
+
   Widget _buildActiveScreen() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
       children: [
         Card(
-          color: widget.isDark ? const Color(0xFF12271D) : const Color(0xFFE8F5E9),
+          color: const Color(0xFFDDF5EA),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: Color(0xFF2E7D32), width: 2),
+            side: const BorderSide(color: Color(0xFF1B8A5A), width: 2),
           ),
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -1139,19 +1244,19 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                   children: [
                     Icon(Icons.alarm_on_rounded, size: 54, color: Color(0xFF1E88E5)),
                     SizedBox(width: 12),
-                    Icon(Icons.check_circle_rounded, size: 54, color: Color(0xFF2E7D32)),
+                    Icon(Icons.check_circle_rounded, size: 54, color: Color(0xFF1B8A5A)),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Text(
                   tr('active_status'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF2E7D32)),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1B8A5A)),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '${_nameCtrl.text.trim()} • ${tr('next_alarm')}: $_nextAlarmFormatted',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF0D3B2E)),
                 ),
               ],
             ),
@@ -1164,9 +1269,10 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${tr('volume')}: ${(_volume * 100).round()}%'),
+                Text('${tr('volume')}: ${(_volume * 100).round()}%', style: const TextStyle(fontWeight: FontWeight.w600)),
                 Slider(
                   value: _volume,
+                  activeColor: const Color(0xFF1E88E5),
                   onChanged: (v) async {
                     setState(() => _volume = v);
                     await _ch.invokeMethod('setMediaVolume', {'level': v});
@@ -1175,7 +1281,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    icon: const Icon(Icons.volume_up_rounded),
+                    icon: const Icon(Icons.volume_up_rounded, color: Color(0xFF1E88E5)),
                     label: Text(tr('test_alarm')),
                     onPressed: () async {
                       await _ch.invokeMethod('testAlarmOnce', {
@@ -1222,11 +1328,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             ),
             icon: const Icon(Icons.alarm_off_rounded),
             label: Text(tr('turn_off_all'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            onPressed: () async {
-              await _ch.invokeMethod('cancelAllAlarms');
-              if (!mounted) return;
-              setState(() => _screen = 2);
-            },
+            onPressed: _confirmAndTurnOffAll,
           ),
         ),
       ],
@@ -1260,18 +1362,6 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
         bottom: true,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  IconButton(
-                    icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-                    onPressed: widget.onToggleTheme,
-                  ),
-                ],
-              ),
-            ),
             Expanded(child: body),
             const AdBannerBox(),
           ],
