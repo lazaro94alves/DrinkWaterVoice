@@ -1,0 +1,19 @@
+name: drinkwatervoice
+description: Drink Water Voice Alarm - Global Voice Hydration Reminder
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.7.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_mobile_ads: ^5.3.1
+  permission_handler: ^11.4.0
+  shared_preferences: ^2.5.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - drink_water_icon_512x512.png
