@@ -24,8 +24,35 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
         const val ACTION_START_ONE_MINUTE = "com.lazaro.drinkwatervoice.ACTION_START_ONE_MINUTE"
         const val ACTION_STOP_THIS_ALARM = "com.lazaro.drinkwatervoice.ACTION_STOP_THIS_ALARM"
         const val ACTION_TEST_ONCE = "com.lazaro.drinkwatervoice.ACTION_TEST_ONCE"
+        const val ACTION_CLOSE_RING_UI = "com.lazaro.drinkwatervoice.ACTION_CLOSE_RING_UI"
         const val CHANNEL_ID = "water_voice_alarm_ringing_v2"
         const val NOTIF_ID = 4401
+
+        fun buildSpokenPhrase(langTag: String, name: String): String {
+            val cleanName = name.trim().ifEmpty { "Friend" }
+            val lang = langTag.lowercase(Locale.ROOT)
+            return when {
+                lang.startsWith("pt") -> "Oi, $cleanName! Hora de beber água!"
+                lang.startsWith("es") -> "¡Hola, $cleanName! ¡Es hora de beber agua!"
+                lang.startsWith("fr") -> "Bonjour, $cleanName ! Il est temps de boire de l'eau !"
+                lang.startsWith("de") -> "Hallo, $cleanName! Es ist Zeit, Wasser zu trinken!"
+                lang.startsWith("it") -> "Ciao, $cleanName! È ora di bere acqua!"
+                lang.startsWith("ru") -> "Привет, $cleanName! Пора выпить воды!"
+                lang.startsWith("ar") -> "مرحباً $cleanName! حان وقت شرب الماء!"
+                lang.startsWith("hi") -> "नमस्ते $cleanName! पानी पीने का समय हो गया है!"
+                lang.startsWith("ja") -> "${cleanName}さん、お水を飲む時間ですよ！"
+                lang.startsWith("ko") -> "${cleanName}님, 물 마실 시간이에요!"
+                lang.startsWith("zh") -> "你好，$cleanName！该喝水了！"
+                lang.startsWith("tr") -> "Merhaba $cleanName! Su içme zamanı!"
+                lang.startsWith("pl") -> "Cześć, $cleanName! Czas napić się wody!"
+                lang.startsWith("nl") -> "Hallo, $cleanName! Het is tijd om water te drinken!"
+                lang.startsWith("id") -> "Halo, $cleanName! Waktunya minum air!"
+                lang.startsWith("vi") -> "Xin chào $cleanName! Đến giờ uống nước rồi!"
+                lang.startsWith("th") -> "สวัสดี $cleanName! ได้เวลาดื่มน้ำแล้ว!"
+                lang.startsWith("uk") -> "Привіт, $cleanName! Час випити води!"
+                else -> "Hi, $cleanName! Time to drink water!"
+            }
+        }
     }
 
     private var tts: TextToSpeech? = null
@@ -98,7 +125,6 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
         engine.setPitch(1.04f)
         engine.setSpeechRate(0.98f)
     }
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val act = intent?.action ?: ACTION_START_ONE_MINUTE
         if (act == ACTION_STOP_THIS_ALARM) {
@@ -156,7 +182,7 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
             .build()
         engine.setAudioAttributes(attrs)
 
-        val phrase = buildGlobalPhrase(voiceLang, userName)
+        val phrase = buildSpokenPhrase(voiceLang, userName)
         val params = Bundle().apply {
             putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, android.media.AudioManager.STREAM_MUSIC)
         }
@@ -171,32 +197,6 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
             }
         })
         engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, params, "water_voice_utterance")
-    }
-
-    private fun buildGlobalPhrase(langTag: String, name: String): String {
-        val cleanName = name.trim().ifEmpty { "Friend" }
-        val lang = langTag.lowercase(Locale.ROOT)
-        return when {
-            lang.startsWith("pt") -> "Oi, $cleanName! Hora de beber água!"
-            lang.startsWith("es") -> "¡Hola, $cleanName! ¡Es hora de beber agua!"
-            lang.startsWith("fr") -> "Bonjour, $cleanName ! Il est temps de boire de l'eau !"
-            lang.startsWith("de") -> "Hallo, $cleanName! Es ist Zeit, Wasser zu trinken!"
-            lang.startsWith("it") -> "Ciao, $cleanName! È ora di bere acqua!"
-            lang.startsWith("ru") -> "Привет, $cleanName! Пора выпить воды!"
-            lang.startsWith("ar") -> "مرحباً $cleanName! حان وقت شرب الماء!"
-            lang.startsWith("hi") -> "नमस्ते $cleanName! पानी पीने का समय हो गया है!"
-            lang.startsWith("ja") -> "${cleanName}さん、お水を飲む時間ですよ！"
-            lang.startsWith("ko") -> "${cleanName}님, 물 마실 시간이에요!"
-            lang.startsWith("zh") -> "你好，$cleanName！该喝水了！"
-            lang.startsWith("tr") -> "Merhaba $cleanName! Su içme zamanı!"
-            lang.startsWith("pl") -> "Cześć, $cleanName! Czas napić się wody!"
-            lang.startsWith("nl") -> "Hallo, $cleanName! Het is tijd om water te drinken!"
-            lang.startsWith("id") -> "Halo, $cleanName! Waktunya minum air!"
-            lang.startsWith("vi") -> "Xin chào $cleanName! Đến giờ uống nước rồi!"
-            lang.startsWith("th") -> "สวัสดี $cleanName! ได้เวลาดื่มน้ำแล้ว!"
-            lang.startsWith("uk") -> "Привіт, $cleanName! Час випити води!"
-            else -> "Hi, $cleanName! Time to drink water!"
-        }
     }
 
     private fun buildRingingNotification(): Notification {
@@ -232,7 +232,7 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
         return builder
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(ringingTitle)
-            .setContentText(buildGlobalPhrase(voiceLang, userName))
+            .setContentText(buildSpokenPhrase(voiceLang, userName))
             .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)
             .setFullScreenIntent(fullPi, true)
@@ -247,7 +247,7 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
         mainHandler.removeCallbacks(autoStopRunnable)
         WaterSoundEngine.stopMelody()
         try { tts?.stop() } catch (_: Exception) {}
-        sendBroadcast(Intent(AlarmRingActivity.ACTION_CLOSE_RING_UI))
+        sendBroadcast(Intent(ACTION_CLOSE_RING_UI))
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -268,4 +268,3 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
 
     override fun onBind(intent: Intent?): IBinder? = null
 }
-
