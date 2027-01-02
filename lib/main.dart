@@ -54,11 +54,24 @@ class _AdBannerBoxState extends State<AdBannerBox> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_loaded || _banner == null) return const SizedBox(height: 52);
-    return SizedBox(
-      width: _banner!.size.width.toDouble(),
-      height: _banner!.size.height.toDouble(),
-      child: AdWidget(ad: _banner!),
+    return Container(
+      width: double.infinity,
+      height: 54,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFFD5EFE5),
+        border: Border(top: BorderSide(color: Colors.teal.shade200)),
+      ),
+      child: (_loaded && _banner != null)
+          ? SizedBox(
+              width: _banner!.size.width.toDouble(),
+              height: _banner!.size.height.toDouble(),
+              child: AdWidget(ad: _banner!),
+            )
+          : const Text(
+              'Drink Water Voice Alarm',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1B8A5A)),
+            ),
     );
   }
 }
@@ -207,7 +220,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   late TextEditingController _nameCtrl;
   late TextEditingController _weightCtrl;
   late List<String> _alarmTimes;
-  List<String> _backupAlarmTimes = [];
+  int _activeTableTargetCount = 0;
   late double _volume;
 
   bool _notifGranted = false;
@@ -226,7 +239,6 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
       text: widget.initWeight > 0 ? widget.initWeight.toStringAsFixed(0) : '',
     );
     _alarmTimes = List<String>.from(widget.initTimes);
-    _backupAlarmTimes = List<String>.from(widget.initTimes);
     _volume = widget.initVolume;
     _refreshPermissionsAndState();
   }
@@ -291,6 +303,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   }
 
   String tr(String key) => AppTexts.t(_appLang.isEmpty ? 'en' : _appLang, key);
+
   void _openLanguagePicker({required bool isAppReadingLang}) {
     String query = '';
     String tempSelected = isAppReadingLang ? _appLang : _voiceLang;
@@ -402,9 +415,9 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
     final name = _nameCtrl.text.trim();
     final weight = double.parse(_weightCtrl.text.trim().replaceAll(',', '.'));
     final needed = _optimalCount(weight);
+    _activeTableTargetCount = needed;
     if (_alarmTimes.length != needed) {
       _alarmTimes = List<String>.filled(needed, '');
-      _backupAlarmTimes = _generateDaytimeSchedule(needed);
     }
 
     final prefs = await SharedPreferences.getInstance();
@@ -420,6 +433,23 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
     setState(() {
       _screen = (_notifGranted && _batGranted) ? 2 : 1;
     });
+  }
+  Widget _buildMultiFlagBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE6F7F0),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFF1B8A5A)),
+      ),
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('🇺🇸 🇧🇷 🇪🇸', style: TextStyle(fontSize: 12)),
+          Text('🇫🇷 🇩🇪 🇯🇵', style: TextStyle(fontSize: 12)),
+        ],
+      ),
+    );
   }
 
   Widget _buildSetupScreen() {
@@ -455,7 +485,9 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
         const SizedBox(height: 18),
         Card(
           child: ListTile(
-            leading: Text(appLangObj?.flag ?? '🌐', style: const TextStyle(fontSize: 26)),
+            leading: appLangObj != null
+                ? Text(appLangObj.flag, style: const TextStyle(fontSize: 28))
+                : _buildMultiFlagBadge(),
             title: Text(tr('app_lang_btn'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
             subtitle: Text(
               appLangObj != null ? appLangObj.nativeName : tr('tap_choose'),
@@ -464,7 +496,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                 fontWeight: FontWeight.bold,
               ),
             ),
-            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+            trailing: const Icon(Icons.translate_rounded, color: Color(0xFF1E88E5)),
             onTap: () => _openLanguagePicker(isAppReadingLang: true),
           ),
         ),
@@ -490,14 +522,14 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             filled: true,
             fillColor: Colors.white,
             labelText: tr('weight_label'),
-            prefixIcon: const Icon(Icons.monitor_weight_outlined, color: Color(0xFF1B8A5A)),
+            prefixIcon: const Icon(Icons.fitness_center_rounded, color: Color(0xFF1B8A5A)),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),
         ),
         const SizedBox(height: 12),
         Card(
           child: ListTile(
-            leading: Text(voiceLangObj?.flag ?? '🗣️', style: const TextStyle(fontSize: 26)),
+            leading: Text(voiceLangObj?.flag ?? '🗣️', style: const TextStyle(fontSize: 28)),
             title: Text(tr('voice_lang_btn'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
             subtitle: Text(
               voiceLangObj != null ? voiceLangObj.nativeName : tr('tap_choose'),
@@ -638,10 +670,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('dup_time'))));
       return;
     }
-    setState(() {
-      _alarmTimes[index] = formatted;
-      _backupAlarmTimes = List<String>.from(_alarmTimes);
-    });
+    setState(() => _alarmTimes[index] = formatted);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('alarm_times', _alarmTimes);
   }
@@ -661,18 +690,18 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   Future<void> _applySmartTable(int count) async {
     final generated = _generateDaytimeSchedule(count);
     setState(() {
+      _activeTableTargetCount = count;
       _alarmTimes = generated;
-      _backupAlarmTimes = List<String>.from(generated);
     });
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('alarm_times', _alarmTimes);
   }
 
-  Future<void> _resetAlarmsToBackup() async {
+  Future<void> _resetAlarmsEmpty() async {
     final weight = double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.')) ?? 70.0;
-    final fallback = _generateDaytimeSchedule(_optimalCount(weight));
-    final restored = _backupAlarmTimes.isNotEmpty ? List<String>.from(_backupAlarmTimes) : fallback;
-    setState(() => _alarmTimes = restored);
+    final targetCount = _activeTableTargetCount > 0 ? _activeTableTargetCount : _optimalCount(weight);
+    final emptyList = List<String>.filled(targetCount, '');
+    setState(() => _alarmTimes = emptyList);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('alarm_times', _alarmTimes);
   }
@@ -728,7 +757,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                 ),
-                icon: const Icon(Icons.auto_awesome, size: 18),
+                icon: const Icon(Icons.auto_awesome, size: 18, color: Colors.white),
                 label: Text(tr('btn_good_table'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                 onPressed: () => _applySmartTable(goodTimes),
               ),
@@ -741,7 +770,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                 ),
-                icon: const Icon(Icons.auto_awesome, size: 18),
+                icon: const Icon(Icons.auto_awesome, size: 18, color: Colors.white),
                 label: Text(tr('btn_opt_table'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                 onPressed: () => _applySmartTable(optTimes),
               ),
@@ -752,7 +781,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
         OutlinedButton.icon(
           icon: const Icon(Icons.restore_rounded, size: 18),
           label: Text(tr('btn_reset_alarms')),
-          onPressed: _resetAlarmsToBackup,
+          onPressed: _resetAlarmsEmpty,
         ),
         const SizedBox(height: 10),
         GridView.builder(
@@ -763,49 +792,64 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             crossAxisCount: 2,
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
-            childAspectRatio: 1.85,
+            childAspectRatio: 1.72,
           ),
           itemBuilder: (_, i) {
             final val = _alarmTimes[i];
-            return InkWell(
-              onTap: () => _pickAlarmTime(i),
-              child: Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${tr('alarm_n')} ${i + 1}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                            ),
+            return Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${tr('alarm_n')} ${i + 1}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                           ),
-                          InkWell(
-                            onTap: () => _removeOrClearAlarm(i),
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: Icon(Icons.close_rounded, size: 18, color: Color(0xFFD32F2F)),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        val.isEmpty ? tr('tap_time') : val,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: val.isEmpty ? Colors.grey : const Color(0xFF1B8A5A),
                         ),
-                      ),
-                    ],
-                  ),
+                        InkWell(
+                          onTap: () => _removeOrClearAlarm(i),
+                          child: const Padding(
+                            padding: EdgeInsets.all(4),
+                            child: Icon(Icons.close_rounded, size: 18, color: Color(0xFFD32F2F)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          val.isEmpty ? tr('tap_time') : val,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: val.isEmpty ? Colors.grey : const Color(0xFF1B8A5A),
+                          ),
+                        ),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: () => _pickAlarmTime(i),
+                          icon: const Icon(Icons.edit_rounded, size: 14, color: Color(0xFF1E88E5)),
+                          label: Text(
+                            tr('edit_btn'),
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1E88E5)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             );
@@ -945,7 +989,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             },
             onAdFailedToShowFullScreenContent: (a, _) {
               a.dispose();
-              if (!completer.isCompleted) completer.complete(false);
+              if (!completer.isCompleted) completer.complete(true);
             },
           );
           ad.show(onUserEarnedReward: (_, __) {
@@ -953,11 +997,8 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
           });
         },
         onAdFailedToLoad: (_) {
-          if (mounted) {
-            Navigator.of(context, rootNavigator: true).pop();
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('no_net'))));
-          }
-          if (!completer.isCompleted) completer.complete(false);
+          if (mounted) Navigator.of(context, rootNavigator: true).pop();
+          if (!completer.isCompleted) completer.complete(true);
         },
       ),
     );
@@ -980,9 +1021,9 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
         const SizedBox(height: 20),
         _adOptionCard(tr('plan_1'), const Color(0xFF1B8A5A), () => _startRewardedSequence(requiredAds: 1, daysCount: 1)),
         const SizedBox(height: 12),
-        _adOptionCard(tr('plan_3'), const Color(0xFF1E88E5), () => _startRewardedSequence(requiredAds: 3, daysCount: 3)),
+        _adOptionCard(tr('plan_3'), const Color(0xFF1B8A5A), () => _startRewardedSequence(requiredAds: 3, daysCount: 3)),
         const SizedBox(height: 12),
-        _adOptionCard(tr('plan_7'), const Color(0xFF00897B), () => _startRewardedSequence(requiredAds: 5, daysCount: 7)),
+        _adOptionCard(tr('plan_7'), const Color(0xFF1B8A5A), () => _startRewardedSequence(requiredAds: 5, daysCount: 7)),
         const SizedBox(height: 18),
         OutlinedButton.icon(
           icon: const Icon(Icons.edit_calendar),
@@ -1003,7 +1044,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
-        icon: const Icon(Icons.play_circle_fill_rounded, size: 28),
+        icon: const Icon(Icons.play_circle_fill_rounded, size: 28, color: Colors.white),
         label: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
         onPressed: onTap,
       ),
@@ -1130,7 +1171,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             label: Text(tr('restart_app'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             onPressed: () async {
               await _ch.invokeMethod('cancelAllAlarms');
@@ -1150,7 +1191,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
-            icon: const Icon(Icons.alarm_off_rounded),
+            icon: const Icon(Icons.alarm_off_rounded, color: Colors.white),
             label: Text(tr('turn_off_all'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             onPressed: _confirmAndTurnOffAll,
           ),
