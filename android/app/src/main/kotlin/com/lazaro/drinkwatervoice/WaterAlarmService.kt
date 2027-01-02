@@ -16,6 +16,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import java.io.File
 import java.util.Locale
 
 class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
@@ -57,6 +58,7 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var voiceLocked = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private var wakeLock: PowerManager.WakeLock? = null
     private var isStopped = false
@@ -72,7 +74,7 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
             if (isStopped) return
             executeOneRingCycle()
             if (!isSingleTest) {
-                mainHandler.postDelayed(this, 15_000L)
+                mainHandler.postDelayed(this, 14_500L)
             }
         }
     }
@@ -87,43 +89,61 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DrinkWaterVoice::AlarmWakeLock").apply {
             acquire(75_000L)
         }
+        val prefs = getSharedPreferences(WaterAlarmReceiver.PREFS_NAME, Context.MODE_PRIVATE)
+        userName = prefs.getString("user_name", "Friend") ?: "Friend"
+        voiceLang = prefs.getString("voice_lang", "en-US") ?: "en-US"
         tts = TextToSpeech(this, this, "com.google.android.tts")
     }
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             ttsReady = true
-            configureAlertVoiceNeural()
-        } else {
-            tts = TextToSpeech(this) { fallbackStatus ->
-                if (fallbackStatus == TextToSpeech.SUCCESS) {
-                    ttsReady = true
-                    configureAlertVoiceNeural()
-                }
-            }
+            lockFemaleNeuralVoiceOnce()
+            prewarmTtsEngine()
         }
     }
 
-    private fun configureAlertVoiceNeural() {
+    private fun lockFemaleNeuralVoiceOnce() {
+        if (voiceLocked) return
         val engine = tts ?: return
-        val locale = Locale.forLanguageTag(voiceLang)
-        engine.language = locale
+        val targetLocale = Locale.forLanguageTag(voiceLang)
+        engine.language = targetLocale
         try {
-            val langPrefix = locale.language.lowercase(Locale.ROOT)
-            val matchingVoices = engine.voices?.filter { v ->
-                v.locale.language.lowercase(Locale.ROOT) == langPrefix && !v.isNetworkConnectionRequired
-            }.orEmpty()
-            val bestNeural = matchingVoices.firstOrNull { v ->
-                val n = v.name.lowercase(Locale.ROOT)
-                n.contains("network") || n.contains("wavenet") || n.contains("neural") || n.contains("-x-") || n.contains("-f-")
-            } ?: matchingVoices.firstOrNull()
-            if (bestNeural != null) {
-                engine.voice = bestNeural
+            val exactTag = targetLocale.toLanguageTag().lowercase(Locale.ROOT)
+            val langPrefix = targetLocale.language.lowercase(Locale.ROOT)
+            val allVoices = engine.voices?.toList().orEmpty()
+            val exactCountryVoices = allVoices.filter { v ->
+                v.locale.toLanguageTag().lowercase(Locale.ROOT) == exactTag && !v.isNetworkConnectionRequired
             }
+            val pool = exactCountryVoices.ifEmpty {
+                allVoices.filter { v ->
+                    v.locale.language.lowercase(Locale.ROOT) == langPrefix &&
+                    !v.locale.country.equals("PT", ignoreCase = true) &&
+                    !v.isNetworkConnectionRequired
+                }
+            }
+            val chosen = pool.firstOrNull { v ->
+                val n = v.name.lowercase(Locale.ROOT)
+                (n.contains("afs") || n.contains("female") || n.contains("sfg") || n.contains("wavenet") || n.contains("neural")) &&
+                !n.contains("male") && !n.contains("ptd")
+            } ?: pool.firstOrNull()
+            if (chosen != null) {
+                engine.voice = chosen
+            }
+            voiceLocked = true
         } catch (_: Exception) {
         }
-        engine.setPitch(1.04f)
-        engine.setSpeechRate(0.98f)
+        engine.setPitch(1.05f)
+        engine.setSpeechRate(1.02f)
+    }
+
+    private fun prewarmTtsEngine() {
+        val engine = tts ?: return
+        try {
+            val warmFile = File(cacheDir, "tts_warm.wav")
+            engine.synthesizeToFile(" ", Bundle(), warmFile, "tts_warm_id")
+        } catch (_: Exception) {
+        }
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val act = intent?.action ?: ACTION_START_ONE_MINUTE
@@ -137,6 +157,11 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
         voiceLang = prefs.getString("voice_lang", "en-US") ?: "en-US"
         stopBtnLabel = prefs.getString("stop_btn_label", "Turn Off Alarm") ?: "Turn Off Alarm"
         ringingTitle = prefs.getString("ringing_title", "Time to Drink Water!") ?: "Time to Drink Water!"
+
+        if (ttsReady && !voiceLocked) {
+            lockFemaleNeuralVoiceOnce()
+            prewarmTtsEngine()
+        }
 
         isSingleTest = (act == ACTION_TEST_ONCE)
         isStopped = false
@@ -157,7 +182,7 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
         mainHandler.removeCallbacks(cycleRunnable)
         mainHandler.removeCallbacks(autoStopRunnable)
         mainHandler.post(cycleRunnable)
-        mainHandler.postDelayed(autoStopRunnable, if (isSingleTest) 13_000L else 60_500L)
+        mainHandler.postDelayed(autoStopRunnable, if (isSingleTest) 11_000L else 60_500L)
         return START_NOT_STICKY
     }
 
@@ -174,7 +199,6 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
     private fun speakDrinkWaterPhrase() {
         if (isStopped || !ttsReady) return
         val engine = tts ?: return
-        configureAlertVoiceNeural()
 
         val attrs = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
