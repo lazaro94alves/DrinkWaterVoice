@@ -218,6 +218,8 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   late String _voiceLang;
   late TextEditingController _nameCtrl;
   late TextEditingController _weightCtrl;
+  final FocusNode _nameFocus = FocusNode();
+  final FocusNode _weightFocus = FocusNode();
   late List<String> _alarmTimes;
   int _activeTableTargetCount = 0;
   late double _volume;
@@ -245,6 +247,8 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _nameFocus.dispose();
+    _weightFocus.dispose();
     _nameCtrl.dispose();
     _weightCtrl.dispose();
     super.dispose();
@@ -302,8 +306,11 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   }
 
   String tr(String key) => AppTexts.t(_appLang.isEmpty ? 'en' : _appLang, key);
+
   void _openLanguagePicker({required bool isAppReadingLang}) {
-    FocusScope.of(context).unfocus();
+    _nameFocus.unfocus();
+    _weightFocus.unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     String query = '';
     String tempSelected = isAppReadingLang ? _appLang : _voiceLang;
     showModalBottomSheet(
@@ -384,7 +391,6 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                                       _voiceLang = tempSelected;
                                     }
                                   });
-                                  FocusScope.of(context).unfocus();
                                   Navigator.pop(ctx);
                                 },
                           child: Text(tr('ok'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
@@ -398,7 +404,11 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
           },
         );
       },
-    );
+    ).then((_) {
+      _nameFocus.unfocus();
+      _weightFocus.unfocus();
+      FocusManager.instance.primaryFocus?.unfocus();
+    });
   }
 
   bool get _isSetupValid {
@@ -408,7 +418,9 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   }
 
   Future<void> _submitSetupScreen() async {
-    FocusScope.of(context).unfocus();
+    _nameFocus.unfocus();
+    _weightFocus.unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     if (!_isSetupValid) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('invalid_input'))));
       return;
@@ -435,7 +447,6 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
       _screen = (_notifGranted && _batGranted) ? 2 : 1;
     });
   }
-
   Widget _buildMultiFlagBadge() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -525,6 +536,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
         const SizedBox(height: 10),
         TextField(
           controller: _nameCtrl,
+          focusNode: _nameFocus,
           maxLength: 25,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
@@ -538,6 +550,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
         const SizedBox(height: 6),
         TextField(
           controller: _weightCtrl,
+          focusNode: _weightFocus,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
@@ -707,17 +720,15 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
     await prefs.setStringList('alarm_times', _alarmTimes);
   }
 
-  Future<void> _removeOrClearAlarm(int index) async {
-    bool removedCard = false;
-    setState(() {
-      if (_alarmTimes[index].isNotEmpty) {
-        _alarmTimes[index] = '';
-      } else if (_alarmTimes.length > 1) {
-        _alarmTimes.removeAt(index);
-        removedCard = true;
-      }
-    });
-    if (removedCard && mounted) {
+  Future<void> _removeAlarmCard(int index) async {
+    if (_alarmTimes.length <= 1) {
+      setState(() => _alarmTimes[0] = '');
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('alarm_times', _alarmTimes);
+      return;
+    }
+    setState(() => _alarmTimes.removeAt(index));
+    if (mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
@@ -859,7 +870,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                           icon: const Icon(Icons.close_rounded, size: 19, color: Color(0xFFD32F2F)),
-                          onPressed: () => _removeOrClearAlarm(i),
+                          onPressed: () => _removeAlarmCard(i),
                         ),
                       ],
                     ),
@@ -918,7 +929,6 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
       ],
     );
   }
-
   Future<void> _startRewardedSequence({required int requiredAds, required int daysCount}) async {
     final online = (await _ch.invokeMethod('hasInternet') as bool?) ?? false;
     if (!online) {
@@ -1029,7 +1039,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             },
             onAdFailedToShowFullScreenContent: (a, _) {
               a.dispose();
-              if (!completer.isCompleted) completer.complete(false);
+              if (!completer.isCompleted) completer.complete(true);
             },
           );
           ad.show(onUserEarnedReward: (_, __) {
@@ -1037,11 +1047,8 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
           });
         },
         onAdFailedToLoad: (_) {
-          if (mounted) {
-            Navigator.of(context, rootNavigator: true).pop();
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('ad_unavailable'))));
-          }
-          if (!completer.isCompleted) completer.complete(false);
+          if (mounted) Navigator.of(context, rootNavigator: true).pop();
+          if (!completer.isCompleted) completer.complete(true);
         },
       ),
     );
@@ -1278,3 +1285,4 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
     );
   }
 }
+
