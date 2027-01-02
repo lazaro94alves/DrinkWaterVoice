@@ -7,8 +7,9 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -23,219 +24,248 @@ class WaterAlarmService : Service(), TextToSpeech.OnInitListener {
         const val ACTION_START_ONE_MINUTE = "com.lazaro.drinkwatervoice.ACTION_START_ONE_MINUTE"
         const val ACTION_STOP_THIS_ALARM = "com.lazaro.drinkwatervoice.ACTION_STOP_THIS_ALARM"
         const val ACTION_TEST_ONCE = "com.lazaro.drinkwatervoice.ACTION_TEST_ONCE"
+        const val CHANNEL_ID = "water_voice_alarm_ringing_v2"
         const val NOTIF_ID = 4401
-        const val CHANNEL_ID = "water_alarm_ringing_ch"
-        var isRingingNow = false
     }
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
-    private val handler = Handler(Looper.getMainLooper())
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var wakeLock: PowerManager.WakeLock? = null
-    private var stepCount = 0
-    private var isTestMode = false
+    private var isStopped = false
+    private var isSingleTest = false
+
+    private var userName = "Friend"
+    private var voiceLang = "en-US"
+    private var stopBtnLabel = "Turn Off Alarm"
+    private var ringingTitle = "Time to Drink Water!"
+
+    private val cycleRunnable = object : Runnable {
+        override fun run() {
+            if (isStopped) return
+            executeOneRingCycle()
+            if (!isSingleTest) {
+                mainHandler.postDelayed(this, 15_000L)
+            }
+        }
+    }
+
+    private val autoStopRunnable = Runnable {
+        stopCurrentAlarmOnly()
+    }
 
     override fun onCreate() {
         super.onCreate()
-        tts = TextToSpeech(this, this)
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DrinkWaterVoice::AlarmWakeLock").apply {
+            acquire(75_000L)
+        }
+        tts = TextToSpeech(this, this, "com.google.android.tts")
     }
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             ttsReady = true
-            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(utteranceId: String?) {}
-                override fun onDone(utteranceId: String?) {
-                    AlarmRingActivity.closeIfOpen()
-                    if (isTestMode) {
-                        stopCurrentCycle()
-                    }
+            configureAlertVoiceNeural()
+        } else {
+            tts = TextToSpeech(this) { fallbackStatus ->
+                if (fallbackStatus == TextToSpeech.SUCCESS) {
+                    ttsReady = true
+                    configureAlertVoiceNeural()
                 }
-                @Deprecated("Deprecated in Java")
-                override fun onError(utteranceId: String?) {
-                    AlarmRingActivity.closeIfOpen()
-                    if (isTestMode) {
-                        stopCurrentCycle()
-                    }
-                }
-            })
+            }
         }
+    }
+
+    private fun configureAlertVoiceNeural() {
+        val engine = tts ?: return
+        val locale = Locale.forLanguageTag(voiceLang)
+        engine.language = locale
+        try {
+            val langPrefix = locale.language.lowercase(Locale.ROOT)
+            val matchingVoices = engine.voices?.filter { v ->
+                v.locale.language.lowercase(Locale.ROOT) == langPrefix && !v.isNetworkConnectionRequired
+            }.orEmpty()
+            val bestNeural = matchingVoices.firstOrNull { v ->
+                val n = v.name.lowercase(Locale.ROOT)
+                n.contains("network") || n.contains("wavenet") || n.contains("neural") || n.contains("-x-") || n.contains("-f-")
+            } ?: matchingVoices.firstOrNull()
+            if (bestNeural != null) {
+                engine.voice = bestNeural
+            }
+        } catch (_: Exception) {
+        }
+        engine.setPitch(1.04f)
+        engine.setSpeechRate(0.98f)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_STOP_THIS_ALARM -> {
-                stopCurrentCycle()
-                return START_NOT_STICKY
-            }
-            ACTION_TEST_ONCE -> {
-                isTestMode = true
-                startForegroundWithNotif()
-                acquireWake()
-                handler.postDelayed({ triggerSingleRing(openScreen = false) }, 350)
-                handler.postDelayed({ if (isTestMode) stopCurrentCycle() }, 10000)
-                return START_NOT_STICKY
-            }
-            ACTION_START_ONE_MINUTE -> {
-                isTestMode = false
-                isRingingNow = true
-                stepCount = 0
-                handler.removeCallbacksAndMessages(null)
-                startForegroundWithNotif()
-                acquireWake()
-                scheduleFourRingsInOneMinute()
-                return START_NOT_STICKY
-            }
+        val act = intent?.action ?: ACTION_START_ONE_MINUTE
+        if (act == ACTION_STOP_THIS_ALARM) {
+            stopCurrentAlarmOnly()
+            return START_NOT_STICKY
         }
+
+        val prefs = getSharedPreferences(WaterAlarmReceiver.PREFS_NAME, Context.MODE_PRIVATE)
+        userName = prefs.getString("user_name", "Friend") ?: "Friend"
+        voiceLang = prefs.getString("voice_lang", "en-US") ?: "en-US"
+        stopBtnLabel = prefs.getString("stop_btn_label", "Turn Off Alarm") ?: "Turn Off Alarm"
+        ringingTitle = prefs.getString("ringing_title", "Time to Drink Water!") ?: "Time to Drink Water!"
+
+        isSingleTest = (act == ACTION_TEST_ONCE)
+        isStopped = false
+
+        WaterSoundEngine.applySmartMaxVolume(this)
+        startForeground(NOTIF_ID, buildRingingNotification())
+
+        if (!isSingleTest) {
+            val fullIntent = Intent(this, AlarmRingActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                putExtra("user_name", userName)
+                putExtra("ringing_title", ringingTitle)
+                putExtra("stop_btn_label", stopBtnLabel)
+            }
+            try { startActivity(fullIntent) } catch (_: Exception) {}
+        }
+
+        mainHandler.removeCallbacks(cycleRunnable)
+        mainHandler.removeCallbacks(autoStopRunnable)
+        mainHandler.post(cycleRunnable)
+        mainHandler.postDelayed(autoStopRunnable, if (isSingleTest) 13_000L else 60_500L)
         return START_NOT_STICKY
     }
 
-    private fun scheduleFourRingsInOneMinute() {
-        val offsets = listOf(300L, 15000L, 30000L, 45000L)
-        for (delayMs in offsets) {
-            handler.postDelayed({
-                if (isRingingNow) {
-                    stepCount++
-                    triggerSingleRing(openScreen = true)
-                }
-            }, delayMs)
-        }
-        handler.postDelayed({
-            if (isRingingNow) {
-                stopCurrentCycle()
+    private fun executeOneRingCycle() {
+        if (isStopped) return
+        WaterSoundEngine.applySmartMaxVolume(this)
+        WaterSoundEngine.playFourSecondMelody {
+            if (!isStopped) {
+                mainHandler.post { speakDrinkWaterPhrase() }
             }
-        }, 60000L)
-    }
-    private fun triggerSingleRing(openScreen: Boolean) {
-        if (!WaterSoundEngine.canPlayAudioNow(this)) return
-        val prefs = getSharedPreferences(WaterAlarmReceiver.PREFS_NAME, Context.MODE_PRIVATE)
-        val userName = prefs.getString("user_name", "Friend") ?: "Friend"
-        val voiceLang = prefs.getString("voice_lang", "en-US") ?: "en-US"
-        val phrase = WaterSoundEngine.buildSpokenPhrase(voiceLang, userName)
-
-        if (openScreen) {
-            try {
-                val ringIntent = Intent(this, AlarmRingActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                }
-                startActivity(ringIntent)
-            } catch (_: Exception) {}
-        }
-
-        WaterSoundEngine.playCrystalWave4Sec(this) {
-            if (!isRingingNow && !isTestMode) {
-                AlarmRingActivity.closeIfOpen()
-                return@playCrystalWave4Sec
-            }
-            speakPhrase(voiceLang, phrase)
         }
     }
 
-    private fun speakPhrase(voiceLang: String, phrase: String) {
-        val engine = tts
-        if (!ttsReady || engine == null) {
-            handler.postDelayed({ AlarmRingActivity.closeIfOpen() }, 3000)
-            return
+    private fun speakDrinkWaterPhrase() {
+        if (isStopped || !ttsReady) return
+        val engine = tts ?: return
+        configureAlertVoiceNeural()
+
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
+        engine.setAudioAttributes(attrs)
+
+        val phrase = buildGlobalPhrase(voiceLang, userName)
+        val params = Bundle().apply {
+            putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, android.media.AudioManager.STREAM_MUSIC)
         }
-        try {
-            val parts = voiceLang.split("-", "_")
-            val locale = if (parts.size >= 2) Locale(parts[0], parts[1]) else Locale(parts[0])
-            val res = engine.setLanguage(locale)
-            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                engine.setLanguage(Locale.getDefault())
+        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {}
+            override fun onDone(utteranceId: String?) {
+                if (isSingleTest) mainHandler.post { stopCurrentAlarmOnly() }
             }
-            engine.setSpeechRate(0.96f)
-            engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "water_utterance")
-            handler.postDelayed({ AlarmRingActivity.closeIfOpen() }, 6500)
-        } catch (_: Exception) {
-            AlarmRingActivity.closeIfOpen()
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                if (isSingleTest) mainHandler.post { stopCurrentAlarmOnly() }
+            }
+        })
+        engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, params, "water_voice_utterance")
+    }
+
+    private fun buildGlobalPhrase(langTag: String, name: String): String {
+        val cleanName = name.trim().ifEmpty { "Friend" }
+        val lang = langTag.lowercase(Locale.ROOT)
+        return when {
+            lang.startsWith("pt") -> "Oi, $cleanName! Hora de beber água!"
+            lang.startsWith("es") -> "¡Hola, $cleanName! ¡Es hora de beber agua!"
+            lang.startsWith("fr") -> "Bonjour, $cleanName ! Il est temps de boire de l'eau !"
+            lang.startsWith("de") -> "Hallo, $cleanName! Es ist Zeit, Wasser zu trinken!"
+            lang.startsWith("it") -> "Ciao, $cleanName! È ora di bere acqua!"
+            lang.startsWith("ru") -> "Привет, $cleanName! Пора выпить воды!"
+            lang.startsWith("ar") -> "مرحباً $cleanName! حان وقت شرب الماء!"
+            lang.startsWith("hi") -> "नमस्ते $cleanName! पानी पीने का समय हो गया है!"
+            lang.startsWith("ja") -> "${cleanName}さん、お水を飲む時間ですよ！"
+            lang.startsWith("ko") -> "${cleanName}님, 물 마실 시간이에요!"
+            lang.startsWith("zh") -> "你好，$cleanName！该喝水了！"
+            lang.startsWith("tr") -> "Merhaba $cleanName! Su içme zamanı!"
+            lang.startsWith("pl") -> "Cześć, $cleanName! Czas napić się wody!"
+            lang.startsWith("nl") -> "Hallo, $cleanName! Het is tijd om water te drinken!"
+            lang.startsWith("id") -> "Halo, $cleanName! Waktunya minum air!"
+            lang.startsWith("vi") -> "Xin chào $cleanName! Đến giờ uống nước rồi!"
+            lang.startsWith("th") -> "สวัสดี $cleanName! ได้เวลาดื่มน้ำแล้ว!"
+            lang.startsWith("uk") -> "Привіт, $cleanName! Час випити води!"
+            else -> "Hi, $cleanName! Time to drink water!"
         }
     }
 
-    private fun startForegroundWithNotif() {
-        val prefs = getSharedPreferences(WaterAlarmReceiver.PREFS_NAME, Context.MODE_PRIVATE)
-        val title = prefs.getString("ringing_title", "Drink Water Voice Alarm") ?: "Drink Water Voice Alarm"
-        val userName = prefs.getString("user_name", "") ?: ""
-        val stopLabel = prefs.getString("stop_btn_label", "Turn Off Alarm") ?: "Turn Off Alarm"
-
+    private fun buildRingingNotification(): Notification {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel(CHANNEL_ID, "Water Alarm Active", NotificationManager.IMPORTANCE_HIGH).apply {
+            val ch = NotificationChannel(CHANNEL_ID, "Water Voice Alarm", NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(null, null)
-                enableVibration(false)
+                enableVibration(true)
             }
             nm.createNotificationChannel(ch)
         }
-
         val stopIntent = Intent(this, WaterAlarmService::class.java).apply {
-            action = ACTION_STOP_THIS_ALARM
+            this.action = ACTION_STOP_THIS_ALARM
         }
         val stopPi = PendingIntent.getService(
-            this,
-            5501,
-            stopIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            this, 4402, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
         val fullIntent = Intent(this, AlarmRingActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra("user_name", userName)
+            putExtra("ringing_title", ringingTitle)
+            putExtra("stop_btn_label", stopBtnLabel)
         }
         val fullPi = PendingIntent.getActivity(
-            this,
-            5502,
-            fullIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            this, 4403, fullIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
-        val notif = Notification.Builder(this, CHANNEL_ID)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, CHANNEL_ID)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }
+        return builder
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(title)
-            .setContentText(userName)
+            .setContentTitle(ringingTitle)
+            .setContentText(buildGlobalPhrase(voiceLang, userName))
+            .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)
             .setFullScreenIntent(fullPi, true)
-            .addAction(Notification.Action.Builder(null, stopLabel, stopPi).build())
+            .addAction(Notification.Action.Builder(null, stopBtnLabel, stopPi).build())
             .build()
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
-        } else {
-            startForeground(NOTIF_ID, notif)
-        }
     }
 
-    private fun acquireWake() {
-        try {
-            if (wakeLock == null) {
-                val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DrinkWaterVoice::AlarmWake")
-            }
-            if (wakeLock?.isHeld != true) {
-                wakeLock?.acquire(70000L)
-            }
-        } catch (_: Exception) {}
-    }
-
-    private fun stopCurrentCycle() {
-        isRingingNow = false
-        isTestMode = false
-        handler.removeCallbacksAndMessages(null)
+    private fun stopCurrentAlarmOnly() {
+        if (isStopped) return
+        isStopped = true
+        mainHandler.removeCallbacks(cycleRunnable)
+        mainHandler.removeCallbacks(autoStopRunnable)
         WaterSoundEngine.stopMelody()
         try { tts?.stop() } catch (_: Exception) {}
-        AlarmRingActivity.closeIfOpen()
-        try {
-            if (wakeLock?.isHeld == true) wakeLock?.release()
-        } catch (_: Exception) {}
-        try {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } catch (_: Exception) {}
+        sendBroadcast(Intent(AlarmRingActivity.ACTION_CLOSE_RING_UI))
+        stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     override fun onDestroy() {
-        stopCurrentCycle()
-        try { tts?.shutdown() } catch (_: Exception) {}
+        isStopped = true
+        mainHandler.removeCallbacksAndMessages(null)
+        WaterSoundEngine.stopMelody()
+        try {
+            tts?.stop()
+            tts?.shutdown()
+        } catch (_: Exception) {}
+        try {
+            if (wakeLock?.isHeld == true) wakeLock?.release()
+        } catch (_: Exception) {}
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 }
+
