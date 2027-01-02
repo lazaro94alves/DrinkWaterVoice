@@ -187,7 +187,6 @@ class _DrinkWaterVoiceAppState extends State<DrinkWaterVoiceApp> {
     );
   }
 }
-
 class MainFlowHost extends StatefulWidget {
   final int initialScreen;
   final String initAppLang;
@@ -303,8 +302,8 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   }
 
   String tr(String key) => AppTexts.t(_appLang.isEmpty ? 'en' : _appLang, key);
-
   void _openLanguagePicker({required bool isAppReadingLang}) {
+    FocusScope.of(context).unfocus();
     String query = '';
     String tempSelected = isAppReadingLang ? _appLang : _voiceLang;
     showModalBottomSheet(
@@ -385,6 +384,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                                       _voiceLang = tempSelected;
                                     }
                                   });
+                                  FocusScope.of(context).unfocus();
                                   Navigator.pop(ctx);
                                 },
                           child: Text(tr('ok'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
@@ -408,6 +408,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   }
 
   Future<void> _submitSetupScreen() async {
+    FocusScope.of(context).unfocus();
     if (!_isSetupValid) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('invalid_input'))));
       return;
@@ -434,6 +435,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
       _screen = (_notifGranted && _batGranted) ? 2 : 1;
     });
   }
+
   Widget _buildMultiFlagBadge() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -447,6 +449,26 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
         children: [
           Text('🇺🇸 🇧🇷 🇪🇸', style: TextStyle(fontSize: 12)),
           Text('🇫🇷 🇩🇪 🇯🇵', style: TextStyle(fontSize: 12)),
+        ],
+      ),
+    );
+  }
+
+  void _showPrivacyDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('privacy_title'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        content: Text(tr('privacy_body')),
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1B8A5A),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tr('ok')),
+          ),
         ],
       ),
     );
@@ -522,7 +544,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             filled: true,
             fillColor: Colors.white,
             labelText: tr('weight_label'),
-            prefixIcon: const Icon(Icons.fitness_center_rounded, color: Color(0xFF1B8A5A)),
+            prefixIcon: const Icon(Icons.scale_rounded, color: Color(0xFF1B8A5A)),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),
         ),
@@ -554,6 +576,17 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             ),
             onPressed: canProceed ? _submitSetupScreen : null,
             child: Text(tr('ok'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton.icon(
+            onPressed: _showPrivacyDialog,
+            icon: const Icon(Icons.privacy_tip_outlined, size: 16, color: Color(0xFF2C5347)),
+            label: Text(
+              tr('privacy_title'),
+              style: const TextStyle(fontSize: 12, color: Color(0xFF2C5347), decoration: TextDecoration.underline),
+            ),
           ),
         ),
       ],
@@ -645,7 +678,6 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
     );
   }
 
-
   Future<void> _pickAlarmTime(int index) async {
     TimeOfDay initial = const TimeOfDay(hour: 8, minute: 0);
     if (_alarmTimes[index].contains(':')) {
@@ -657,7 +689,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
       initialTime: initial,
       builder: (ctx, child) {
         return MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(ctx)),
+          data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
           child: child!,
         );
       },
@@ -676,13 +708,23 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
   }
 
   Future<void> _removeOrClearAlarm(int index) async {
+    bool removedCard = false;
     setState(() {
       if (_alarmTimes[index].isNotEmpty) {
         _alarmTimes[index] = '';
       } else if (_alarmTimes.length > 1) {
         _alarmTimes.removeAt(index);
+        removedCard = true;
       }
     });
+    if (removedCard && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          duration: const Duration(milliseconds: 900),
+          content: Text('${tr('alarm_removed')} (${_alarmTimes.length})'),
+        ));
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('alarm_times', _alarmTimes);
   }
@@ -705,7 +747,6 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('alarm_times', _alarmTimes);
   }
-
   Widget _buildTimesScreen() {
     final weight = double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.')) ?? 70.0;
     final goodLiters = (weight * 30.0) / 1000.0;
@@ -799,7 +840,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             return Card(
               margin: EdgeInsets.zero,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
+                padding: const EdgeInsets.fromLTRB(10, 4, 2, 6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -814,12 +855,11 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
                             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                         ),
-                        InkWell(
-                          onTap: () => _removeOrClearAlarm(i),
-                          child: const Padding(
-                            padding: EdgeInsets.all(4),
-                            child: Icon(Icons.close_rounded, size: 18, color: Color(0xFFD32F2F)),
-                          ),
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          icon: const Icon(Icons.close_rounded, size: 19, color: Color(0xFFD32F2F)),
+                          onPressed: () => _removeOrClearAlarm(i),
                         ),
                       ],
                     ),
@@ -989,7 +1029,7 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
             },
             onAdFailedToShowFullScreenContent: (a, _) {
               a.dispose();
-              if (!completer.isCompleted) completer.complete(true);
+              if (!completer.isCompleted) completer.complete(false);
             },
           );
           ad.show(onUserEarnedReward: (_, __) {
@@ -997,8 +1037,11 @@ class _MainFlowHostState extends State<MainFlowHost> with WidgetsBindingObserver
           });
         },
         onAdFailedToLoad: (_) {
-          if (mounted) Navigator.of(context, rootNavigator: true).pop();
-          if (!completer.isCompleted) completer.complete(true);
+          if (mounted) {
+            Navigator.of(context, rootNavigator: true).pop();
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('ad_unavailable'))));
+          }
+          if (!completer.isCompleted) completer.complete(false);
         },
       ),
     );
