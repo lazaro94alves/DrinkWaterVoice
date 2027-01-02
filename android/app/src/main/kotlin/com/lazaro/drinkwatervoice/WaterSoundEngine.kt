@@ -78,24 +78,29 @@ object WaterSoundEngine {
         Thread {
             try {
                 val sampleRate = 44100
-                val totalSeconds = 4.0
+                val totalSeconds = 3.85
                 val totalSamples = (sampleRate * totalSeconds).toInt()
                 val buffer = ShortArray(totalSamples)
 
-                data class ChordNote(
+                data class MarimbaNote(
                     val startSec: Double,
                     val durSec: Double,
-                    val f1: Double,
-                    val f2: Double,
-                    val f3: Double
+                    val freq: Double,
+                    val harmony: Double
                 )
 
                 val notes = listOf(
-                    ChordNote(0.00, 0.75, 523.25, 659.25, 783.99),   // C5 + E5 + G5
-                    ChordNote(0.55, 0.75, 587.33, 739.99, 880.00),   // D5 + F#5 + A5
-                    ChordNote(1.10, 0.85, 659.25, 830.61, 987.77),   // E5 + G#5 + B5
-                    ChordNote(1.75, 0.85, 783.99, 987.77, 1174.66),  // G5 + B5 + D6
-                    ChordNote(2.40, 1.55, 1046.50, 1318.51, 1567.98) // C6 + E6 + G6
+                    MarimbaNote(0.00, 0.32, 523.25, 659.25),  // C5
+                    MarimbaNote(0.22, 0.32, 659.25, 783.99),  // E5
+                    MarimbaNote(0.44, 0.32, 783.99, 1046.50), // G5
+                    MarimbaNote(0.66, 0.42, 1046.50, 1318.51),// C6
+                    MarimbaNote(1.05, 0.30, 880.00, 1046.50), // A5
+                    MarimbaNote(1.28, 0.30, 1046.50, 1318.51),// C6
+                    MarimbaNote(1.52, 0.45, 1174.66, 1567.98),// D6
+                    MarimbaNote(1.98, 0.28, 1046.50, 1318.51),// C6
+                    MarimbaNote(2.22, 0.28, 1318.51, 1567.98),// E6
+                    MarimbaNote(2.48, 0.35, 1567.98, 2093.00),// G6
+                    MarimbaNote(2.85, 0.95, 2093.00, 2637.02) // C7 alegre final
                 )
 
                 for (i in 0 until totalSamples) {
@@ -104,18 +109,17 @@ object WaterSoundEngine {
                     for (n in notes) {
                         val dt = t - n.startSec
                         if (dt >= 0.0 && dt <= n.durSec) {
-                            val attack = (dt / 0.02).coerceAtMost(1.0)
-                            val decay = exp(-3.4 * dt)
+                            val attack = (dt / 0.012).coerceAtMost(1.0)
+                            val decay = exp(-6.2 * dt)
                             val env = attack * decay
                             val wave =
-                                0.50 * sin(2.0 * PI * n.f1 * dt) +
-                                0.30 * sin(2.0 * PI * n.f2 * dt) +
-                                0.20 * sin(2.0 * PI * n.f3 * dt) +
-                                0.12 * sin(2.0 * PI * (n.f1 * 2.0) * dt)
+                                0.58 * sin(2.0 * PI * n.freq * dt) +
+                                0.27 * sin(2.0 * PI * n.harmony * dt) +
+                                0.15 * sin(2.0 * PI * (n.freq * 2.0) * dt)
                             signal += wave * env
                         }
                     }
-                    val clamped = (signal * 0.42).coerceIn(-0.98, 0.98)
+                    val clamped = (signal * 0.48).coerceIn(-0.98, 0.98)
                     buffer[i] = (clamped * Short.MAX_VALUE).toInt().toShort()
                 }
 
@@ -141,11 +145,12 @@ object WaterSoundEngine {
                 track.write(buffer, 0, buffer.size)
                 track.play()
 
-                Thread.sleep(4050L)
+                Thread.sleep(3650L)
+                onComplete()
+                Thread.sleep(250L)
                 stopMelody()
             } catch (_: Exception) {
                 stopMelody()
-            } finally {
                 onComplete()
             }
         }.start()
