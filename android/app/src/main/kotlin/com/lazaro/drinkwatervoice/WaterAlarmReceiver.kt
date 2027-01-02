@@ -8,12 +8,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import java.util.Calendar
 
 class WaterAlarmReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_TRIGGER_ALARM = "com.lazaro.drinkwatervoice.ACTION_TRIGGER_ALARM"
-        const val ACTION_SILENT_EXPIRED = "com.lazaro.drinkwatervoice.ACTION_SILENT_EXPIRED"
+        const val ACTION_SILENT_EXPIRED_5M = "com.lazaro.drinkwatervoice.ACTION_SILENT_EXPIRED_5M"
+        const val ACTION_SILENT_EXPIRED_7AM = "com.lazaro.drinkwatervoice.ACTION_SILENT_EXPIRED_7AM"
         const val PREFS_NAME = "water_alarm_native_prefs"
 
         fun scheduleSequence(
@@ -40,13 +42,13 @@ class WaterAlarmReceiver : BroadcastReceiver() {
                     if (parts.size != 2) continue
                     val h = parts[0].toIntOrNull() ?: continue
                     val m = parts[1].toIntOrNull() ?: continue
-                    val target = java.util.Calendar.getInstance().apply {
+                    val target = Calendar.getInstance().apply {
                         timeInMillis = now
-                        add(java.util.Calendar.DAY_OF_YEAR, dayOffset)
-                        set(java.util.Calendar.HOUR_OF_DAY, h)
-                        set(java.util.Calendar.MINUTE, m)
-                        set(java.util.Calendar.SECOND, 0)
-                        set(java.util.Calendar.MILLISECOND, 0)
+                        add(Calendar.DAY_OF_YEAR, dayOffset)
+                        set(Calendar.HOUR_OF_DAY, h)
+                        set(Calendar.MINUTE, m)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
                     }
                     var ts = target.timeInMillis
                     if (daysCount == 1 && ts <= now + 5000L) {
@@ -62,7 +64,15 @@ class WaterAlarmReceiver : BroadcastReceiver() {
             if (triggerTimestamps.isEmpty()) return 0L
 
             val lastAlarmTs = triggerTimestamps.last()
-            val silentNotifTs = lastAlarmTs + (15L * 60L * 1000L)
+            val silent5mTs = lastAlarmTs + (5L * 60L * 1000L)
+            val nextMorning7Am = Calendar.getInstance().apply {
+                timeInMillis = lastAlarmTs
+                add(Calendar.DAY_OF_YEAR, 1)
+                set(Calendar.HOUR_OF_DAY, 7)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
 
             prefs.edit()
                 .putString("times_csv", sortedTimes.joinToString(","))
@@ -76,21 +86,27 @@ class WaterAlarmReceiver : BroadcastReceiver() {
                 .putString("expired_body", expiredBody)
                 .putString("timestamps_csv", triggerTimestamps.joinToString(","))
                 .putLong("last_alarm_ts", lastAlarmTs)
-                .putLong("silent_notif_ts", silentNotifTs)
+                .putLong("silent_5m_ts", silent5mTs)
+                .putLong("silent_7am_ts", nextMorning7Am)
                 .putBoolean("cycle_active", true)
                 .apply()
 
-            armExactTimestamps(context, triggerTimestamps, silentNotifTs)
+            armExactTimestamps(context, triggerTimestamps, silent5mTs, nextMorning7Am)
             return lastAlarmTs
         }
 
-        fun armExactTimestamps(context: Context, timestamps: List<Long>, silentNotifTs: Long) {
+        fun armExactTimestamps(
+            context: Context,
+            timestamps: List<Long>,
+            silent5mTs: Long,
+            silent7AmTs: Long
+        ) {
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val now = System.currentTimeMillis()
             timestamps.forEachIndexed { idx, ts ->
                 if (ts > now) {
                     val intent = Intent(context, WaterAlarmReceiver::class.java).apply {
-                        action = ACTION_TRIGGER_ALARM
+                        this.action = ACTION_TRIGGER_ALARM
                         putExtra("alarm_ts", ts)
                         putExtra("is_last", ts == timestamps.last())
                     }
@@ -103,17 +119,30 @@ class WaterAlarmReceiver : BroadcastReceiver() {
                     scheduleExactCompat(am, ts, pi)
                 }
             }
-            if (silentNotifTs > now) {
-                val expIntent = Intent(context, WaterAlarmReceiver::class.java).apply {
-                    action = ACTION_SILENT_EXPIRED
+            if (silent5mTs > now) {
+                val exp5Intent = Intent(context, WaterAlarmReceiver::class.java).apply {
+                    this.action = ACTION_SILENT_EXPIRED_5M
                 }
-                val expPi = PendingIntent.getBroadcast(
+                val exp5Pi = PendingIntent.getBroadcast(
                     context,
-                    9999,
-                    expIntent,
+                    9998,
+                    exp5Intent,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
-                scheduleExactCompat(am, silentNotifTs, expPi)
+                scheduleExactCompat(am, silent5mTs, exp5Pi)
+            }
+
+            if (silent7AmTs > now) {
+                val exp7Intent = Intent(context, WaterAlarmReceiver::class.java).apply {
+                    this.action = ACTION_SILENT_EXPIRED_7AM
+                }
+                val exp7Pi = PendingIntent.getBroadcast(
+                    context,
+                    9999,
+                    exp7Intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                scheduleExactCompat(am, silent7AmTs, exp7Pi)
             }
         }
 
@@ -133,7 +162,7 @@ class WaterAlarmReceiver : BroadcastReceiver() {
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             for (idx in 0..300) {
                 val intent = Intent(context, WaterAlarmReceiver::class.java).apply {
-                    action = ACTION_TRIGGER_ALARM
+                    this.action = ACTION_TRIGGER_ALARM
                 }
                 val pi = PendingIntent.getBroadcast(
                     context,
@@ -146,18 +175,20 @@ class WaterAlarmReceiver : BroadcastReceiver() {
                     pi.cancel()
                 }
             }
-            val expIntent = Intent(context, WaterAlarmReceiver::class.java).apply {
-                action = ACTION_SILENT_EXPIRED
-            }
-            val expPi = PendingIntent.getBroadcast(
-                context,
-                9999,
-                expIntent,
-                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-            )
-            if (expPi != null) {
-                am.cancel(expPi)
-                expPi.cancel()
+            listOf(9998 to ACTION_SILENT_EXPIRED_5M, 9999 to ACTION_SILENT_EXPIRED_7AM).forEach { (reqCode, act) ->
+                val expIntent = Intent(context, WaterAlarmReceiver::class.java).apply {
+                    this.action = act
+                }
+                val expPi = PendingIntent.getBroadcast(
+                    context,
+                    reqCode,
+                    expIntent,
+                    PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+                )
+                if (expPi != null) {
+                    am.cancel(expPi)
+                    expPi.cancel()
+                }
             }
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             prefs.edit()
@@ -217,24 +248,31 @@ class WaterAlarmReceiver : BroadcastReceiver() {
                 }
             }
 
-            ACTION_SILENT_EXPIRED -> {
+            ACTION_SILENT_EXPIRED_5M -> {
                 prefs.edit().putBoolean("cycle_active", false).putLong("last_alarm_ts", 0L).apply()
                 val title = prefs.getString("expired_title", "Drink Water Voice Alarm") ?: "Drink Water Voice Alarm"
                 val body = prefs.getString("expired_body", "Your hydration alarm cycle has finished. Tap to reactivate.") ?: ""
                 showSilentRenewalNotification(context, title, body)
             }
 
+            ACTION_SILENT_EXPIRED_7AM -> {
+                if (!prefs.getBoolean("cycle_active", false)) {
+                    val title = prefs.getString("expired_title", "Drink Water Voice Alarm") ?: "Drink Water Voice Alarm"
+                    val body = prefs.getString("expired_body", "Your hydration alarm cycle has finished. Tap to reactivate.") ?: ""
+                    showSilentRenewalNotification(context, title, body)
+                }
+            }
+
             Intent.ACTION_BOOT_COMPLETED,
             "android.intent.action.QUICKBOOT_POWERON",
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED -> {
-                if (prefs.getBoolean("cycle_active", false)) {
-                    val csv = prefs.getString("timestamps_csv", "") ?: ""
-                    val list = csv.split(",").mapNotNull { it.toLongOrNull() }
-                    val silentTs = prefs.getLong("silent_notif_ts", 0L)
-                    if (list.isNotEmpty()) {
-                        armExactTimestamps(context, list, silentTs)
-                    }
+                val csv = prefs.getString("timestamps_csv", "") ?: ""
+                val list = csv.split(",").mapNotNull { it.toLongOrNull() }
+                val s5 = prefs.getLong("silent_5m_ts", 0L)
+                val s7 = prefs.getLong("silent_7am_ts", 0L)
+                if (prefs.getBoolean("cycle_active", false) && list.isNotEmpty()) {
+                    armExactTimestamps(context, list, s5, s7)
                 }
             }
         }
